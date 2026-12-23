@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Конфігуратор меблів — PBR 3D</title>
+  <style>
+    :root {
+      --bg: #eef1f5;
+      --panel: #ffffff;
+      --panel-2: #f4f6f9;
+      --border: #d7dde6;
+      --text: #181d26;
+      --muted: #5d687a;
+      --accent: #cf8538;
+      --danger: #c94a4a;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    body:not(.is-admin) .admin-only {
+      display: none !important;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      height: 100vh;
+    }
+    .viewport-wrap {
+      position: relative;
+      background: radial-gradient(circle at 50% 34%, #ffffff 0%, #e9edf3 58%, #d7dde6 100%);
+    }
+    #canvas { width: 100%; height: 100%; display: block; }
+    .topbar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      pointer-events: none;
+    }
+    .topbar > * { pointer-events: auto; }
+    .view-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 9px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .view-btn {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid transparent;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .view-btn:hover {
+      background: var(--panel-2);
+      border-color: var(--border);
+    }
+    .view-btn.active {
+      background: rgba(207, 133, 56, 0.16);
+      border-color: var(--accent);
+      color: #8f5318;
+    }
+    .badge {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      user-select: none;
+    }
+    .admin-pill {
+      background: rgba(207, 133, 56, 0.16);
+      border: 1px solid var(--accent);
+      color: #8f5318;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .btn, label.btn {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+      text-decoration: none;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .btn:hover, label.btn:hover { border-color: var(--accent); }
+    .btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .btn.danger { border-color: rgba(201, 74, 74, 0.45); color: #a62d2d; }
+    .btn.sm { padding: 4px 7px; font-size: 11px; line-height: 1.15; }
+    .btn:disabled { opacity: 0.45; cursor: default; }
+    input[type="file"] { display: none; }
+
+    .sidebar {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .zone-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      align-items: stretch;
+    }
+    .body-zones-col {
+      grid-column: span 2;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .body-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .zone-tab {
+      padding: 9px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+      line-height: 1.2;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .zone-tab.active {
+      border-color: var(--accent);
+      background: rgba(207, 133, 56, 0.14);
+    }
+    .link-zones-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      font-size: 11px;
+      line-height: 1.15;
+      cursor: pointer;
+      user-select: none;
+    }
+    .link-zones-row input {
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+      flex: 0 0 auto;
+    }
+
+    .swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+    }
+    .swatch.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .swatch-chip {
+      width: 28px; height: 28px; border-radius: 6px; flex: 0 0 28px;
+      border: 1px solid rgba(15, 23, 42, 0.18);
+      background-color: #d6d2cb;
+      background-size: cover;
+      background-position: center;
+    }
+    .swatch span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .decor-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .control-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; font-size: 12px; margin-bottom: 2px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .toggle-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; background: var(--panel-2); border: 1px solid var(--border);
+      padding: 7px 9px; border-radius: 8px; margin-top: 4px;
+    }
+    .mapping-list { display: flex; flex-direction: column; gap: 6px; max-height: 150px; overflow-y: auto; }
+    .mapping-item {
+      display: grid; grid-template-columns: 1fr 145px; gap: 6px; align-items: center;
+      font-size: 12px; background: var(--panel-2); padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border);
+    }
+    .mapping-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    select, input[type="text"] {
+      width: 100%; background: var(--panel); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 6px 8px; font-size: 12px;
+    }
+    .summary {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 9px; font-size: 12px; line-height: 1.45; color: var(--muted);
+    }
+    .actions { display: grid; grid-template-columns: 1fr; gap: 6px; }
+    .status {
+      position: absolute; bottom: 12px; left: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px;
+      font-size: 12px; color: var(--muted); max-width: calc(100% - 24px);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+      backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(1040px, 100%); max-height: 88vh; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--panel-2);
+    }
+    .modal-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border);
+    }
+    .modal-body {
+      display: grid; grid-template-columns: 310px 1fr; min-height: 360px; overflow: hidden; flex: 1;
+    }
+    .folders-pane {
+      border-right: 1px solid var(--border); padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
+    }
+    .folder-row {
+      display: flex; flex-direction: column; gap: 3px; border-radius: 8px;
+      border: 1px solid transparent; padding: 2px;
+    }
+    .folder-row.active { background: rgba(207, 133, 56, 0.14); border-color: var(--accent); }
+    .folder-btn {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%;
+      padding: 6px 8px; border-radius: 7px; border: none; background: transparent;
+      color: var(--text); cursor: pointer; text-align: left; font-size: 13px;
+    }
+    .folder-btn:hover { background: var(--panel-2); }
+    .folder-tools {
+      display: flex; gap: 4px; padding: 0 6px 4px 26px; flex-wrap: wrap;
+    }
+
+    .models-pane {
+      padding: 10px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-content: start;
+    }
+    .model-tile {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .model-tile.active {
+      border-color: var(--accent);
+      background: rgba(207, 133, 56, 0.08);
+    }
+    .model-tile-name {
+      font-size: 13px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1 1 auto;
+    }
+    .model-tile-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+    .model-tile-actions select {
+      width: auto;
+      max-width: 155px;
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+
+    .modal-footer {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      padding: 12px 16px; border-top: 1px solid var(--border); background: var(--panel-2);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="viewport-wrap">
+      <canvas id="canvas"></canvas>
+      <div class="topbar">
+        <div id="modelBadge" class="badge">
+          Модель: <strong id="modelTitle">Модель</strong>
+        </div>
+        <button id="openCatalogBtn" class="btn primary">Каталог моделей</button>
+
+        <div class="view-bar" role="group" aria-label="Види камери">
+          <button class="view-btn active" data-view="iso" title="Перспектива 3/4 (1)">3/4</button>
+          <button class="view-btn" data-view="front" title="Вигляд спереду (2)">Спереду</button>
+          <button class="view-btn" data-view="side" title="Вигляд збоку (3)">Збоку</button>
+          <button class="view-btn" data-view="top" title="Вигляд зверху (4)">Зверху</button>
+          <button class="view-btn" data-view="reset" title="Скинути камеру (5)">Скинути</button>
+        </div>
+
+        <span class="admin-pill admin-only">Адмін-режим</span>
+        <label class="btn admin-only">
+          Завантажити .GLB
+          <input id="glbInput" type="file" accept=".glb,.gltf" />
+        </label>
+        <label class="btn admin-only">
+          Бібліотека .GLB
+          <input id="libInput" type="file" accept=".glb,.gltf" />
+        </label>
+        <label class="btn admin-only">
+          Завантажити .HDR / .EXR
+          <input id="hdrInput" type="file" accept=".hdr,.exr" />
+        </label>
+        <button id="exitAdminBtn" class="btn danger admin-only">Вийти з адмінки</button>
+      </div>
+      <div id="statusBar" class="status">ЛКМ — обертання, ПКМ — панорама, коліщатко — масштаб</div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="admin-only">
+        <h2>Назва / артикул</h2>
+        <input id="modelNameInput" type="text" value="Модель" />
+      </div>
+
+      <div>
+        <h2>Зона фарбування</h2>
+        <div class="zone-grid">
+          <div class="body-zones-col">
+            <div class="body-tabs">
+              <button class="zone-tab active" data-zone="fasad">Фасади</button>
+              <button class="zone-tab" data-zone="korpus">Корпус</button>
+            </div>
+            <label class="link-zones-row">
+              <span>Об'єднати Фасади + Корпус</span>
+              <input id="linkBodyZonesCheckbox" type="checkbox" />
+            </label>
+          </div>
+          <button class="zone-tab" data-zone="hardware">Колір фурнітури</button>
+        </div>
+      </div>
+
+      <div>
+        <h2>Декори / кольори</h2>
+        <div id="swatches" class="swatches"></div>
+      </div>
+
+      <div class="admin-only">
+        <h2>
+          <span>Налаштування декору</span>
+          <span id="activeDecorLabel" style="text-transform:none;font-weight:600;color:var(--text);">—</span>
+        </h2>
+        <div class="decor-box" id="decorSettingsBox">
+          <div style="margin-bottom:4px;">
+            <div class="control-row"><span>Назва декору (для клієнта)</span><span id="origDecorName" style="color:var(--muted);font-size:11px;"></span></div>
+            <input id="dNameInput" type="text" placeholder="Введіть нову назву..." />
+          </div>
+
+          <div class="control-row"><span>Яскравість кольору (×)</span><span id="dTintVal">1.00</span></div>
+          <input id="dTintRange" type="range" min="0.4" max="2.2" step="0.02" value="1.00" />
+
+          <label class="toggle-row">
+            <span>Власна шорсткість</span>
+            <input id="dRoughToggle" type="checkbox" />
+          </label>
+          <div class="control-row"><span>Roughness</span><span id="dRoughVal">0.68</span></div>
+          <input id="dRoughRange" type="range" min="0.05" max="1" step="0.02" value="0.68" />
+
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
+            <button id="resetDecorBtn" class="btn sm">Скинути декор</button>
+            <button id="exportDecorCfgBtn" class="btn sm">Експорт JSON</button>
+            <label class="btn sm">
+              Імпорт JSON
+              <input id="importDecorCfgInput" type="file" accept=".json,application/json" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-only">
+        <h2>Мапінг матеріалів .GLB</h2>
+        <div id="mappingList" class="mapping-list"></div>
+      </div>
+
+      <div class="admin-only">
+        <h2>Налаштування світла</h2>
+        <div class="control-row"><span>Інтенсивність HDRI</span><span id="envVal">1.0</span></div>
+        <input id="envRange" type="range" min="0" max="3" step="0.1" value="1.0" />
+        <div class="control-row"><span>Експозиція (ToneMapping)</span><span id="expVal">1.00</span></div>
+        <input id="expRange" type="range" min="0.5" max="1.8" step="0.05" value="1.00" />
+      </div>
+
+      <div id="summaryBox" class="summary" style="margin-top:auto;"></div>
+
+      <div class="actions">
+        <button id="shotBtn" class="btn">PNG кадр</button>
+      </div>
+    </aside>
+  </div>
+
+  <div id="catalogModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <strong>Каталог моделей</strong>
+        <button id="closeCatalogBtn" class="btn sm">Закрити</button>
+      </div>
+      <div class="modal-toolbar">
+        <input id="modalSearchInput" type="text" placeholder="Пошук за назвою або артикулом..." style="max-width:260px;" />
+        <select id="modalSortSelect" style="max-width:190px;">
+          <option value="name-asc">Сортування: А → Я</option>
+          <option value="name-desc">Сортування: Я → А</option>
+          <option value="folder-asc">Сортування: за папками</option>
+          <option value="newest">Сортування: нові зверху</option>
+        </select>
+        <input id="newFolderInput" class="admin-only" type="text" placeholder="Назва нової папки..." style="max-width:210px;" />
+        <button id="addFolderBtn" class="btn sm admin-only">+ Папка</button>
+        <button id="addCurrentToCatalogBtn" class="btn sm primary admin-only">+ Зберегти модель і пресет</button>
+      </div>
+      <div class="modal-body">
+        <div id="foldersPane" class="folders-pane"></div>
+        <div id="modelsPane" class="models-pane"></div>
+      </div>
+      <div class="modal-footer">
+        <div class="admin-only" style="display:flex;flex-wrap:wrap;gap:8px;">
+          <label class="btn sm">
+            Імпорт catalog.json
+            <input id="importCatalogInput" type="file" accept=".json,application/json" />
+          </label>
+          <button id="downloadCatalogBtn" class="btn sm">Завантажити catalog.json</button>
+          <button id="resetStorageBtn" class="btn sm danger">Очистити локальний каталог</button>
+        </div>
+        <span id="catalogCountLabel" style="font-size:12px;color:var(--muted);align-self:center;margin-left:auto;"></span>
+      </div>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+    import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const ADMIN_PIN = '1234';
+    const ADMIN_STORAGE_KEY = 'furniture_is_admin_v1';
+    const STORAGE_KEY = 'furniture_catalog_v1';
+    const DECOR_CFG_KEY = 'furniture_decor_cfg_v1';
+    const DECORS_LIBRARY_URL = './decors_library.glb';
+    const UNSORTED_FOLDER = 'Без папки';
+
+    const DEFAULT_FOLDERS = [];
+    const DEFAULT_MODELS = [];
+
+    const DEFAULT_DECOR_CFG = { tint: 1.0, useRoughness: false, roughness: 0.68, label: '' };
+    const sessionBuffers = new Map();
+    const previewUrlCache = new Map();
+
+    function getFolderBaseName(path) {
+      const parts = path.split('/');
+      return parts[parts.length - 1];
+    }
+    function sortFoldersTree(folders) {
+      return [...folders].sort((a, b) => a.localeCompare(b, 'uk'));
+    }
+    function isFolderOrDescendant(path, target) {
+      return Boolean(path && target && (path === target || path.startsWith(target + '/')));
+    }
+    function buildFolderTree(folders) {
+      const root = { name: '', path: '', children: new Map() };
+      for (const fullPath of sortFoldersTree(folders)) {
+        const parts = fullPath.split('/').filter(Boolean);
+        let curr = root;
+        let acc = '';
+        for (const part of parts) {
+          acc = acc ? `${acc}/${part}` : part;
+          if (!curr.children.has(part)) {
+            curr.children.set(part, { name: part, path: acc, children: new Map() });
+          }
+          curr = curr.children.get(part);
+        }
+      }
+      return root;
+    }
+
+    function isAdminMode() { return document.body.classList.contains('is-admin'); }
+    function setAdminMode(enabled) {
+      document.body.classList.toggle('is-admin', enabled);
+      try { sessionStorage.setItem(ADMIN_STORAGE_KEY, enabled ? '1' : '0'); } catch {}
+      renderModalCatalog();
+      document.getElementById('statusBar').textContent = enabled
+        ? 'Режим адміністратора активовано'
+        : 'Режим клієнта: оберіть модель та кольори';
+    }
+    function promptAdminLogin() {
+      if (isAdminMode()) return;
+      const pin = prompt('Введіть PIN-код адміністратора:');
+      if (pin === null) return;
+      if (pin === ADMIN_PIN) setAdminMode(true);
+      else alert('Невірний PIN-код');
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('admin') === '1' || sessionStorage.getItem(ADMIN_STORAGE_KEY) === '1') {
+      document.body.classList.add('is-admin');
+    }
+
+    let badgeClicks = 0, badgeTimer = null;
+    document.getElementById('modelBadge').addEventListener('click', () => {
+      badgeClicks += 1;
+      clearTimeout(badgeTimer);
+      badgeTimer = setTimeout(() => { badgeClicks = 0; }, 600);
+      if (badgeClicks >= 3) { badgeClicks = 0; promptAdminLogin(); }
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && ['A', 'a', 'Ф', 'ф'].includes(e.key)) {
+        e.preventDefault();
+        promptAdminLogin();
+        return;
+      }
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const viewByKey = { '1': 'iso', '2': 'front', '3': 'side', '4': 'top', '5': 'reset' };
+      if (viewByKey[e.key]) animateCameraTo(viewByKey[e.key]);
+    });
+    document.getElementById('exitAdminBtn').addEventListener('click', () => setAdminMode(false));
+
+    function loadJsonStorage(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+    }
+    function loadCatalogState() {
+      const parsed = loadJsonStorage(STORAGE_KEY, null);
+      if (!parsed) return { folders: [...DEFAULT_FOLDERS], models: [...DEFAULT_MODELS] };
+      return {
+        folders: Array.isArray(parsed.folders) ? sortFoldersTree(parsed.folders) : [...DEFAULT_FOLDERS],
+        models: Array.isArray(parsed.models) ? parsed.models : [...DEFAULT_MODELS]
+      };
+    }
+    function saveCatalogState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            folders: catalog.folders,
+            models: catalog.models.map(({ buffer, ...rest }) => rest)
+          })
+        );
+      } catch {}
+    }
+
+    const catalog = loadCatalogState();
+    let decorConfigs = loadJsonStorage(DECOR_CFG_KEY, {});
+    function saveDecorConfigs() {
+      try { localStorage.setItem(DECOR_CFG_KEY, JSON.stringify(decorConfigs)); } catch {}
+    }
+    function getDecorCfg(name) {
+      if (!name) return { ...DEFAULT_DECOR_CFG };
+      if (!decorConfigs[name]) decorConfigs[name] = { ...DEFAULT_DECOR_CFG };
+      return decorConfigs[name];
+    }
+    function getDecorDisplayName(item) {
+      if (!item) return 'Рідний матеріал';
+      const cfg = decorConfigs[item.name];
+      return (cfg && cfg.label && cfg.label.trim()) ? cfg.label.trim() : item.name;
+    }
+
+    function colorToSrgbHex(color, tint = 1.0) {
+      const c = color ? color.clone().convertLinearToSRGB() : new THREE.Color('#c4bfb6');
+      c.r = Math.min(1, Math.max(0, c.r * tint));
+      c.g = Math.min(1, Math.max(0, c.g * tint));
+      c.b = Math.min(1, Math.max(0, c.b * tint));
+      return `#${c.getHexString()}`;
+    }
+
+    function textureToDataUrl(tex) {
+      const src = tex?.source?.data || tex?.image;
+      if (!src) return null;
+
+      const w = src.videoWidth || src.naturalWidth || src.width;
+      const h = src.videoHeight || src.naturalHeight || src.height;
+      if (!w || !h) return null;
+      if (src instanceof HTMLImageElement && !src.complete) return null;
+
+      try {
+        const c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(src, 0, 0, 64, 64);
+        return c.toDataURL('image/jpeg', 0.85);
+      } catch {
+        return null;
+      }
+    }
+
+    function applyChipPreview(chipEl, item) {
+      const cfg = getDecorCfg(item.name);
+      const tint = cfg.tint ?? 1.0;
+      const mat = item.material;
+
+      const fallbackColor = mat && mat.color
+        ? colorToSrgbHex(mat.color, 1.0)
+        : (item.color || '#c4bfb6');
+
+      chipEl.style.backgroundImage = 'none';
+      chipEl.style.backgroundColor = fallbackColor;
+      chipEl.style.filter = Math.abs(tint - 1.0) < 0.01 ? 'none' : `brightness(${tint})`;
+
+      const map = mat?.map;
+      if (!map) return;
+
+      const key = map.uuid;
+      let url = previewUrlCache.get(key);
+      if (!url) {
+        url = textureToDataUrl(map);
+        if (url) previewUrlCache.set(key, url);
+      }
+
+      if (url) {
+        chipEl.style.backgroundImage = `url("${url}")`;
+        chipEl.style.backgroundColor = 'transparent';
+      }
+    }
+
+    const canvas = document.getElementById('canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = null;
+
+    const camera = new THREE.PerspectiveCamera(38, (canvas.clientWidth || 1) / (canvas.clientHeight || 1), 0.05, 50);
+    camera.position.set(1.25, 0.92, 1.45);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(0, 0.36, 0);
+
+    const cameraAnim = {
+      active: false,
+      startPos: new THREE.Vector3(),
+      endPos: new THREE.Vector3(),
+      startTarget: new THREE.Vector3(),
+      endTarget: new THREE.Vector3(),
+      progress: 0,
+      duration: 0.45,
+      lastTime: 0
+    };
+
+    function setActiveViewButton(viewName) {
+      document.querySelectorAll('.view-btn').forEach((btn) => {
+        btn.classList.toggle('active', Boolean(viewName) && btn.dataset.view === viewName);
+      });
+    }
+
+    function getModelFrameMetrics() {
+      const box = new THREE.Box3().setFromObject(modelRoot);
+      if (box.isEmpty()) {
+        return { center: new THREE.Vector3(0, 0.36, 0), radius: 0.75, height: 0.72 };
+      }
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+      const radius = Math.max(size.length() * 0.5, 0.45);
+      return { center, radius, height: size.y };
+    }
+
+    function animateCameraTo(viewName) {
+      const box = new THREE.Box3().setFromObject(modelRoot);
+      const { center, radius } = getModelFrameMetrics();
+
+      const fv = THREE.MathUtils.degToRad(camera.fov);
+      const fh = 2 * Math.atan(Math.tan(fv * 0.5) * Math.max(camera.aspect, 0.75));
+      const limitingHalfFov = Math.max(0.25, Math.min(fv, fh) * 0.5);
+
+      let padding = 1.55;
+      const dir = new THREE.Vector3();
+
+      if (viewName === 'front') {
+        dir.set(0, 0.14, 1).normalize();
+        padding = 1.5;
+      } else if (viewName === 'side') {
+        dir.set(1, 0.16, 0).normalize();
+        padding = 1.5;
+      } else if (viewName === 'top') {
+        dir.set(0.001, 1, 0.14).normalize();
+        padding = 1.75;
+      } else if (viewName === 'reset') {
+        dir.set(0.78, 0.54, 0.90).normalize();
+        padding = 1.65;
+      } else {
+        dir.set(0.76, 0.52, 0.88).normalize();
+      }
+
+      let dist = (radius / Math.sin(limitingHalfFov)) * 0.62 * padding;
+      if (!box.isEmpty()) {
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const maxSpan = Math.max(size.x, size.y, size.z);
+        dist = Math.max(dist, (maxSpan * 0.5) / Math.tan(limitingHalfFov) * padding);
+      }
+
+      cameraAnim.startPos.copy(camera.position);
+      cameraAnim.endPos.copy(center).addScaledVector(dir, dist);
+      cameraAnim.startTarget.copy(controls.target);
+      cameraAnim.endTarget.copy(center);
+      cameraAnim.progress = 0;
+      cameraAnim.lastTime = performance.now();
+      cameraAnim.active = true;
+      setActiveViewButton(viewName === 'reset' ? 'iso' : viewName);
+    }
+
+    document.querySelectorAll('.view-btn').forEach((btn) => {
+      btn.addEventListener('click', () => animateCameraTo(btn.dataset.view));
+    });
+    controls.addEventListener('start', () => {
+      cameraAnim.active = false;
+      setActiveViewButton(null);
+    });
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    let envRT = pmrem.fromScene(roomEnv, 0.04);
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 1.0;
+
+    const keyLight = new THREE.DirectionalLight('#fff8ef', 2.05);
+    keyLight.position.set(2.8, 4.4, 2.4);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 14;
+    keyLight.shadow.camera.left = -2.2;
+    keyLight.shadow.camera.right = 2.2;
+    keyLight.shadow.camera.top = 2.2;
+    keyLight.shadow.camera.bottom = -2.2;
+    keyLight.shadow.bias = -0.0002;
+    keyLight.shadow.normalBias = 0.015;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight('#dce9ff', 0.65);
+    rimLight.position.set(-3.0, 2.4, -2.6);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.HemisphereLight('#ffffff', '#b8c0cc', 0.55);
+    scene.add(fillLight);
+
+    const gapUniforms = { uGapStrength: { value: 0.45 } };
+    function patchMaterialAutoGap(mat) {
+      if (!mat || !mat.isMeshStandardMaterial || mat.userData.autoGapPatched) return;
+      mat.userData.autoGapPatched = true;
+      const prevKey = mat.customProgramCacheKey.bind(mat);
+      mat.customProgramCacheKey = () => `${prevKey()}_auto_gap_v2`;
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uGapStrength = gapUniforms.uGapStrength;
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', `#include <common>\nuniform float uGapStrength;`)
+          .replace(
+            '#include <dithering_fragment>',
+            `vec3 nView = normalize(vNormal);
+            float downFacing = clamp(-nView.y * 0.75 + 0.10, 0.0, 1.0);
+            float aoFactor = 1.0;
+            #ifdef USE_AOMAP
+              aoFactor = texture2D(aoMap, vAoMapUv).r;
+            #endif
+            float cavityMask = clamp((1.0 - aoFactor) * 1.2 + downFacing * 0.25, 0.0, 1.0);
+            gl_FragColor.rgb *= mix(1.0, 0.52, cavityMask * uGapStrength);
+            #include <dithering_fragment>`
+          );
+      };
+      mat.needsUpdate = true;
+    }
+
+    const gapShadowMaterial = new THREE.MeshStandardMaterial({ name: 'Mat_GapShadow', color: '#141820', roughness: 0.96, metalness: 0.0, envMapIntensity: 0.05 });
+    patchMaterialAutoGap(gapShadowMaterial);
+
+    const baseMaterialSnapshot = new WeakMap();
+    function captureBaseMaterial(mat) {
+      if (!mat || baseMaterialSnapshot.has(mat)) return;
+      patchMaterialAutoGap(mat);
+      baseMaterialSnapshot.set(mat, { color: mat.color ? mat.color.clone() : null, roughness: 'roughness' in mat ? mat.roughness : 0.68 });
+    }
+
+    const HARDWARE_PRESETS = [
+      { id: 'hw-grey', name: 'Сірий', color: '#8d949e', material: new THREE.MeshStandardMaterial({ name: 'HW_Grey', color: '#8d949e', metalness: 0.78, roughness: 0.36 }) },
+      { id: 'hw-black', name: 'Чорний', color: '#23272e', material: new THREE.MeshStandardMaterial({ name: 'HW_Black', color: '#23272e', metalness: 0.55, roughness: 0.42 }) }
+    ];
+    HARDWARE_PRESETS.forEach((p) => captureBaseMaterial(p.material));
+
+    const modelRoot = new THREE.Group();
+    scene.add(modelRoot);
+
+    const state = {
+      activeModelId: catalog.models[0]?.id || '',
+      activeFolder: 'ALL',
+      expandedFolders: new Set(),
+      activeZone: 'fasad',
+      linkBodyZones: false,
+      blenderDecors: [],
+      selections: { fasad: null, korpus: null, hardware: HARDWARE_PRESETS[0] },
+      envIntensity: 1.0,
+      exposure: 1.0,
+      meshEntries: [],
+      lastUploadedBuffer: null,
+      lastUploadedName: ''
+    };
+
+    function autoExpandAncestors(folderPath) {
+      if (!folderPath || !folderPath.includes('/')) return;
+      const parts = folderPath.split('/');
+      let acc = '';
+      for (let i = 0; i < parts.length - 1; i++) {
+        acc = acc ? `${acc}/${parts[i]}` : parts[i];
+        state.expandedFolders.add(acc);
+      }
+    }
+
+    function buildCurrentPreset() {
+      const mapping = {};
+      for (const entry of state.meshEntries) {
+        if (entry.name) mapping[entry.name] = entry.zone;
+      }
+      const decorOverrides = {};
+      const usedNames = new Set([
+        ...Object.keys(mapping),
+        state.selections.fasad?.name,
+        state.selections.korpus?.name,
+        state.selections.hardware?.name
+      ].filter(Boolean));
+      for (const name of usedNames) {
+        if (decorConfigs[name]) decorOverrides[name] = { ...DEFAULT_DECOR_CFG, ...decorConfigs[name] };
+      }
+      return {
+        mapping,
+        linkBodyZones: Boolean(state.linkBodyZones),
+        selections: {
+          fasad: state.selections.fasad ? { id: state.selections.fasad.id, name: state.selections.fasad.name } : null,
+          korpus: state.selections.korpus ? { id: state.selections.korpus.id, name: state.selections.korpus.name } : null,
+          hardware: state.selections.hardware ? { id: state.selections.hardware.id, name: state.selections.hardware.name } : null
+        },
+        lighting: {
+          envIntensity: state.envIntensity,
+          exposure: state.exposure
+        },
+        decorOverrides
+      };
+    }
+
+    function findDecorByPresetRef(ref, isHardware) {
+      if (!ref) return null;
+      const pool = isHardware ? HARDWARE_PRESETS : state.blenderDecors;
+      return pool.find((d) => d.name === ref.name) || pool.find((d) => d.id === ref.id) || null;
+    }
+
+    function applyModelPreset(preset) {
+      if (!preset || typeof preset !== 'object') return;
+
+      if (preset.decorOverrides && typeof preset.decorOverrides === 'object') {
+        decorConfigs = { ...decorConfigs, ...preset.decorOverrides };
+        saveDecorConfigs();
+      }
+
+      if (preset.mapping && typeof preset.mapping === 'object') {
+        for (const entry of state.meshEntries) {
+          if (preset.mapping[entry.name]) entry.zone = preset.mapping[entry.name];
+        }
+        renderMappingList();
+      }
+
+      state.linkBodyZones = Boolean(preset.linkBodyZones);
+      document.getElementById('linkBodyZonesCheckbox').checked = state.linkBodyZones;
+
+      const fSel = findDecorByPresetRef(preset.selections?.fasad, false);
+      const kSel = findDecorByPresetRef(preset.selections?.korpus, false);
+      const hSel = findDecorByPresetRef(preset.selections?.hardware, true);
+      if (fSel) state.selections.fasad = fSel;
+      if (kSel) state.selections.korpus = kSel;
+      if (hSel) state.selections.hardware = hSel;
+
+      if (preset.lighting) {
+        if (typeof preset.lighting.envIntensity === 'number') {
+          state.envIntensity = preset.lighting.envIntensity;
+          document.getElementById('envRange').value = state.envIntensity;
+          document.getElementById('envVal').textContent = state.envIntensity.toFixed(1);
+        }
+        if (typeof preset.lighting.exposure === 'number') {
+          state.exposure = preset.lighting.exposure;
+          document.getElementById('expRange').value = state.exposure;
+          document.getElementById('expVal').textContent = state.exposure.toFixed(2);
+        }
+      }
+
+      syncZoneTabsUI();
+      renderSwatches();
+      applyMaterials();
+    }
+
+    function syncZoneTabsUI() {
+      const linkedBody = state.linkBodyZones && (state.activeZone === 'fasad' || state.activeZone === 'korpus');
+      document.querySelectorAll('.zone-tab').forEach((tab) => {
+        const z = tab.dataset.zone;
+        const isActive = linkedBody ? (z === 'fasad' || z === 'korpus') : (z === state.activeZone);
+        tab.classList.toggle('active', isActive);
+      });
+    }
+
+    function applyDecorCfgToMaterial(mat, decorName) {
+      if (!mat) return;
+      captureBaseMaterial(mat);
+      const base = baseMaterialSnapshot.get(mat);
+      const cfg = getDecorCfg(decorName);
+      if (mat.color && base.color) {
+        const lift = mat.map ? 1.15 : 1.0;
+        mat.color.copy(base.color).multiplyScalar(cfg.tint * lift);
+      }
+      if ('roughness' in mat) mat.roughness = cfg.useRoughness ? cfg.roughness : base.roughness;
+      mat.needsUpdate = true;
+    }
+
+    function setMeshSlotMaterial(entry, mat) {
+      if (Array.isArray(entry.mesh.material)) entry.mesh.material[entry.slotIndex] = mat;
+      else entry.mesh.material = mat;
+    }
+
+    function applyMaterials() {
+      gapUniforms.uGapStrength.value = 0.45;
+      fillLight.intensity = 0.55;
+      for (const d of state.blenderDecors) if (d && d.material) patchMaterialAutoGap(d.material);
+      for (const entry of state.meshEntries) {
+        if (entry.zone === 'gap') { setMeshSlotMaterial(entry, gapShadowMaterial); continue; }
+        if (entry.zone === 'ignore' || entry.zone === 'native') { captureBaseMaterial(entry.originalMaterial); setMeshSlotMaterial(entry, entry.originalMaterial); continue; }
+        const sel = state.selections[entry.zone];
+        if (sel && sel.material) { applyDecorCfgToMaterial(sel.material, sel.name); setMeshSlotMaterial(entry, sel.material); }
+        else { captureBaseMaterial(entry.originalMaterial); setMeshSlotMaterial(entry, entry.originalMaterial); }
+      }
+      scene.environmentIntensity = state.envIntensity;
+      renderer.toneMappingExposure = state.exposure;
+      scene.background = null;
+      syncDecorSettingsUI();
+      updateSummary();
+    }
+
+    function syncDecorSettingsUI() {
+      const sel = state.selections[state.activeZone];
+      const cfg = sel ? getDecorCfg(sel.name) : getDecorCfg(null);
+      document.getElementById('activeDecorLabel').textContent = sel ? getDecorDisplayName(sel) : '—';
+      document.getElementById('origDecorName').textContent = sel ? sel.name : '';
+      const dNameInput = document.getElementById('dNameInput');
+      if (document.activeElement !== dNameInput) {
+        dNameInput.value = sel ? (cfg.label || '') : '';
+        dNameInput.placeholder = sel ? sel.name : 'Оберіть декор...';
+      }
+      dNameInput.disabled = !sel;
+      document.getElementById('dTintRange').value = cfg.tint;
+      document.getElementById('dTintVal').textContent = cfg.tint.toFixed(2);
+      document.getElementById('dRoughToggle').checked = !!cfg.useRoughness;
+      document.getElementById('dRoughRange').value = cfg.roughness;
+      document.getElementById('dRoughVal').textContent = cfg.roughness.toFixed(2);
+    }
+
+    function renderMappingList() {
+      const seenSlotKeys = new Set();
+      const uniqueSlots = [];
+      for (const entry of state.meshEntries) {
+        const slotKey = `${entry.originalMaterial.uuid}_${entry.zone}`;
+        if (!seenSlotKeys.has(slotKey)) {
+          seenSlotKeys.add(slotKey);
+          uniqueSlots.push({ name: entry.name, materialUuid: entry.originalMaterial.uuid, zone: entry.zone });
+        }
+      }
+      const list = document.getElementById('mappingList');
+      list.innerHTML = '';
+      uniqueSlots.forEach((slot) => {
+        const row = document.createElement('div'); row.className = 'mapping-item';
+        const span = document.createElement('span'); span.title = slot.name; span.textContent = slot.name;
+        const sel = document.createElement('select');
+        sel.innerHTML = `<option value="fasad">Фасади</option><option value="korpus">Корпус</option><option value="hardware">Фурнітура</option><option value="gap">Зазор / тінь</option><option value="native">Рідний (Blender)</option><option value="ignore">Не фарбувати</option>`;
+        sel.value = slot.zone;
+        sel.addEventListener('change', () => { state.meshEntries.forEach((e) => { if (e.originalMaterial.uuid === slot.materialUuid) e.zone = sel.value; }); applyMaterials(); });
+        row.append(span, sel); list.appendChild(row);
+      });
+    }
+
+    function registerModelMaterials(root) {
+      const entries = [];
+      root.traverse((obj) => {
+        if (!obj.isMesh) return;
+        obj.castShadow = obj.receiveShadow = true;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach((m, idx) => {
+          if (!m) return;
+          captureBaseMaterial(m);
+          const label = m.name || obj.name || `Material_${entries.length + 1}_${idx}`;
+          const lower = label.toLowerCase();
+          let zone = 'korpus';
+          if (lower.includes('gap') || lower.includes('cavity') || lower.includes('shadow') || lower.includes('зазор') || lower.includes('щел') || lower.includes('внутр')) zone = 'gap';
+          else if (lower.includes('fasad') || lower.includes('facade') || lower.includes('фасад') || lower.includes('front')) zone = 'fasad';
+          else if (lower.includes('metal') || lower.includes('handle') || lower.includes('ручк') || lower.includes('фурн') || lower.includes('hardware') || lower.includes('черн')) zone = 'hardware';
+          entries.push({ mesh: obj, slotIndex: idx, name: label, originalMaterial: m, zone });
+        });
+      });
+
+      state.meshEntries = entries;
+      renderMappingList();
+      applyMaterials();
+    }
+
+    const glbLoader = new GLTFLoader();
+
+    function extractBlenderLibraryFromGltf(gltf, sourceLabel) {
+      const map = new Map();
+      gltf.scene.traverse((obj) => {
+        if (!obj.isMesh) return;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach((mat, i) => {
+          if (!mat || map.has(mat.uuid)) return;
+          captureBaseMaterial(mat);
+          const name = mat.name || `Blender_Mat_${map.size + 1}_${i}`;
+          const col = colorToSrgbHex(mat.color, 1.0);
+          map.set(mat.uuid, { id: `bld_${mat.uuid.slice(0, 8)}`, name, color: col, material: mat });
+        });
+      });
+      state.blenderDecors = Array.from(map.values());
+      if (state.blenderDecors.length > 0) {
+        const first = state.blenderDecors[0];
+        if (!state.selections.fasad) state.selections.fasad = first;
+        if (!state.selections.korpus) state.selections.korpus = first;
+        const currentModel = catalog.models.find((m) => m.id === state.activeModelId);
+        if (currentModel?.preset) applyModelPreset(currentModel.preset);
+        else { renderSwatches(); applyMaterials(); }
+        document.getElementById('statusBar').textContent = `Бібліотека Blender (${sourceLabel}): завантажено декорів ${state.blenderDecors.length}`;
+      }
+    }
+
+    async function tryLoadBlenderLibrary() {
+      try {
+        const res = await fetch(DECORS_LIBRARY_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        const buf = await res.arrayBuffer();
+        glbLoader.parse(buf, '', (gltf) => extractBlenderLibraryFromGltf(gltf, 'decors_library.glb'));
+      } catch {}
+    }
+
+    function centerAndFitModel(root) {
+      root.rotation.set(0, 0, 0); root.position.set(0, 0, 0); root.scale.setScalar(1); root.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(root); const size = new THREE.Vector3(); box.getSize(size);
+      root.scale.setScalar(0.82 / (Math.max(size.x, size.y, size.z) || 1)); root.updateMatrixWorld(true);
+      const box2 = new THREE.Box3().setFromObject(root); const center2 = new THREE.Vector3(); box2.getCenter(center2);
+      root.position.set(-center2.x, -box2.min.y, -center2.z);
+      controls.target.set(0, (box2.max.y - box2.min.y) * 0.5, 0); controls.update();
+    }
+
+    function loadGlbFromBuffer(buffer, displayName, modelId, preset = null) {
+      document.getElementById('statusBar').textContent = `Завантаження ${displayName}...`;
+      glbLoader.parse(buffer, '', (gltf) => {
+        modelRoot.clear(); modelRoot.add(gltf.scene);
+        state.activeModelId = modelId || displayName;
+        document.getElementById('modelTitle').textContent = displayName;
+        document.getElementById('modelNameInput').value = displayName;
+        centerAndFitModel(modelRoot);
+        registerModelMaterials(modelRoot);
+        if (preset) applyModelPreset(preset);
+        renderModalCatalog();
+        setActiveViewButton('iso');
+        document.getElementById('statusBar').textContent = `Завантажено: ${displayName}`;
+      }, () => { document.getElementById('statusBar').textContent = `Помилка парсингу ${displayName}`; });
+    }
+
+    async function selectCatalogModel(item, closeModal = true) {
+      state.activeModelId = item.id;
+      const folderName = (item.folder && catalog.folders.includes(item.folder)) ? item.folder : UNSORTED_FOLDER;
+      state.activeFolder = folderName;
+      if (item.folder) autoExpandAncestors(item.folder);
+      document.getElementById('modelTitle').textContent = item.name;
+      document.getElementById('modelNameInput').value = item.name;
+      renderModalCatalog();
+      if (closeModal) toggleCatalogModal(false);
+      const buf = sessionBuffers.get(item.id);
+      if (buf) { loadGlbFromBuffer(buf, item.name, item.id, item.preset); return; }
+      if (item.url) {
+        try {
+          const res = await fetch(item.url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          loadGlbFromBuffer(await res.arrayBuffer(), item.name, item.id, item.preset);
+        } catch (err) { document.getElementById('statusBar').textContent = `Помилка завантаження ${item.name}: ${err.message}`; }
+      }
+    }
+
+    function toggleCatalogModal(open) {
+      const el = document.getElementById('catalogModal');
+      el.classList.toggle('open', open);
+      el.setAttribute('aria-hidden', String(!open));
+      if (open) renderModalCatalog();
+    }
+
+    function addSubfolder(parentFolder) {
+      if (!isAdminMode()) return;
+      const raw = prompt(`Назва підпапки для «${parentFolder}»:`)?.trim();
+      if (!raw) return;
+      const clean = raw.replace(/[\\/]+/g, ' ').trim();
+      if (!clean) return;
+      const fullPath = `${parentFolder}/${clean}`;
+      if (catalog.folders.includes(fullPath)) {
+        alert('Така підпапка вже існує');
+        return;
+      }
+      catalog.folders = sortFoldersTree([...catalog.folders, fullPath]);
+      autoExpandAncestors(fullPath);
+      state.activeFolder = fullPath;
+      saveCatalogState();
+      renderModalCatalog();
+    }
+
+    function renameFolder(oldName) {
+      if (!isAdminMode()) return;
+      const oldBase = getFolderBaseName(oldName);
+      const nextBase = prompt('Нова назва папки:', oldBase)?.trim().replace(/[\\/]+/g, ' ').trim();
+      if (!nextBase || nextBase === oldBase) return;
+
+      const parentPrefix = oldName.includes('/') ? oldName.slice(0, oldName.lastIndexOf('/') + 1) : '';
+      const nextName = parentPrefix + nextBase;
+      if (catalog.folders.includes(nextName) || nextName === UNSORTED_FOLDER) {
+        alert('Папка з такою назвою вже існує');
+        return;
+      }
+
+      const replacePrefix = (p) => {
+        if (p === oldName) return nextName;
+        if (p && p.startsWith(oldName + '/')) return nextName + p.slice(oldName.length);
+        return p;
+      };
+
+      catalog.folders = sortFoldersTree(catalog.folders.map(replacePrefix));
+      catalog.models.forEach((m) => { if (m.folder) m.folder = replacePrefix(m.folder); });
+      const nextExpanded = new Set();
+      state.expandedFolders.forEach((p) => nextExpanded.add(replacePrefix(p)));
+      state.expandedFolders = nextExpanded;
+      if (isFolderOrDescendant(state.activeFolder, oldName)) {
+        state.activeFolder = replacePrefix(state.activeFolder);
+      }
+      saveCatalogState();
+      renderModalCatalog();
+    }
+
+    function deleteFolder(folderName) {
+      if (!isAdminMode()) return;
+      if (!confirm(`Видалити папку «${folderName}» та її підпапки? Моделі перейдуть у «${UNSORTED_FOLDER}».`)) return;
+      catalog.folders = catalog.folders.filter((f) => !isFolderOrDescendant(f, folderName));
+      catalog.models.forEach((m) => { if (isFolderOrDescendant(m.folder, folderName)) m.folder = UNSORTED_FOLDER; });
+      if (isFolderOrDescendant(state.activeFolder, folderName)) state.activeFolder = 'ALL';
+      saveCatalogState();
+      renderModalCatalog();
+    }
+
+    function renderFoldersPane(admin) {
+      const foldersPane = document.getElementById('foldersPane');
+      foldersPane.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      allBtn.className = 'folder-btn' + (state.activeFolder === 'ALL' ? ' active' : '');
+      allBtn.innerHTML = `<span>Усі моделі</span><span>${catalog.models.length}</span>`;
+      allBtn.addEventListener('click', () => { state.activeFolder = 'ALL'; renderModalCatalog(); });
+      foldersPane.appendChild(allBtn);
+
+      const tree = buildFolderTree(catalog.folders);
+
+      function renderNode(node, depth) {
+        const childrenArr = Array.from(node.children.values());
+        const hasChildren = childrenArr.length > 0;
+        const isExpanded = state.expandedFolders.has(node.path);
+        const directCount = catalog.models.filter((m) => m.folder === node.path).length;
+
+        const row = document.createElement('div');
+        row.className = 'folder-row' + (state.activeFolder === node.path ? ' active' : '');
+        row.style.marginLeft = `${depth * 14}px`;
+
+        const head = document.createElement('div');
+        head.style.display = 'flex';
+        head.style.alignItems = 'center';
+        head.style.gap = '2px';
+
+        const twist = document.createElement('button');
+        twist.type = 'button';
+        twist.className = 'btn sm';
+        twist.style.padding = '2px 5px';
+        twist.style.minWidth = '22px';
+        twist.style.visibility = hasChildren ? 'visible' : 'hidden';
+        twist.textContent = isExpanded ? '▾' : '▸';
+        twist.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (state.expandedFolders.has(node.path)) state.expandedFolders.delete(node.path);
+          else state.expandedFolders.add(node.path);
+          renderFoldersPane(admin);
+        });
+        head.appendChild(twist);
+
+        const btn = document.createElement('button');
+        btn.className = 'folder-btn';
+        btn.innerHTML = `<span>📁 ${node.name}</span><span>${directCount}</span>`;
+        btn.title = node.path;
+        btn.addEventListener('click', () => {
+          if (hasChildren) state.expandedFolders.add(node.path);
+          state.activeFolder = node.path;
+          renderModalCatalog();
+        });
+        head.appendChild(btn);
+        row.appendChild(head);
+
+        if (admin) {
+          const tools = document.createElement('div');
+          tools.className = 'folder-tools admin-only';
+
+          const subBtn = document.createElement('button');
+          subBtn.className = 'btn sm';
+          subBtn.title = 'Додати підпапку';
+          subBtn.textContent = '+ підпапка';
+          subBtn.addEventListener('click', (e) => { e.stopPropagation(); addSubfolder(node.path); });
+
+          const renBtn = document.createElement('button');
+          renBtn.className = 'btn sm';
+          renBtn.title = 'Перейменувати';
+          renBtn.textContent = '✎';
+          renBtn.addEventListener('click', (e) => { e.stopPropagation(); renameFolder(node.path); });
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'btn sm danger';
+          delBtn.title = 'Видалити';
+          delBtn.textContent = '×';
+          delBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteFolder(node.path); });
+
+          tools.append(subBtn, renBtn, delBtn);
+          row.appendChild(tools);
+        }
+
+        foldersPane.appendChild(row);
+
+        if (hasChildren && isExpanded) {
+          childrenArr.forEach((child) => renderNode(child, depth + 1));
+        }
+      }
+
+      tree.children.forEach((node) => renderNode(node, 0));
+
+      const unsortedCount = catalog.models.filter((m) => !m.folder || !catalog.folders.includes(m.folder)).length;
+      if (unsortedCount > 0 || admin) {
+        const unsBtn = document.createElement('button');
+        unsBtn.className = 'folder-btn' + (state.activeFolder === UNSORTED_FOLDER ? ' active' : '');
+        unsBtn.innerHTML = `<span>📄 ${UNSORTED_FOLDER}</span><span>${unsortedCount}</span>`;
+        unsBtn.addEventListener('click', () => { state.activeFolder = UNSORTED_FOLDER; renderModalCatalog(); });
+        foldersPane.appendChild(unsBtn);
+      }
+    }
+
+    function renderModalCatalog() {
+      const admin = isAdminMode();
+      const modelsPane = document.getElementById('modelsPane');
+      const q = (document.getElementById('modalSearchInput').value || '').trim().toLowerCase();
+      const sort = document.getElementById('modalSortSelect').value;
+
+      if (state.activeFolder !== 'ALL' && state.activeFolder !== UNSORTED_FOLDER && !catalog.folders.includes(state.activeFolder)) {
+        state.activeFolder = 'ALL';
+      }
+
+      renderFoldersPane(admin);
+
+      let list = catalog.models.filter((m) => {
+        const folderName = (m.folder && catalog.folders.includes(m.folder)) ? m.folder : UNSORTED_FOLDER;
+        if (q) {
+          const hay = `${m.name || ''} ${folderName} ${m.id || ''} ${m.url || ''}`.toLowerCase();
+          return hay.includes(q);
+        }
+        return state.activeFolder === 'ALL' || folderName === state.activeFolder;
+      });
+      if (sort === 'name-asc') list.sort((a, b) => a.name.localeCompare(b.name, 'uk'));
+      if (sort === 'name-desc') list.sort((a, b) => b.name.localeCompare(a.name, 'uk'));
+      if (sort === 'folder-asc') list.sort((a, b) => (a.folder || '').localeCompare(b.folder || '', 'uk') || a.name.localeCompare(b.name, 'uk'));
+      if (sort === 'newest') list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      modelsPane.innerHTML = '';
+      if (!list.length) {
+        modelsPane.innerHTML = q
+          ? '<div class="summary">За цим запитом моделей не знайдено.</div>'
+          : '<div class="summary">У цій папці поки немає моделей.</div>';
+      }
+      list.forEach((item) => {
+        const folderLabel = (item.folder && catalog.folders.includes(item.folder)) ? item.folder : UNSORTED_FOLDER;
+        const row = document.createElement('div');
+        row.className = 'model-tile' + (item.id === state.activeModelId ? ' active' : '');
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'model-tile-name';
+        nameEl.title = `${item.name} (${folderLabel})`;
+        nameEl.innerHTML = q
+          ? `${item.name} <span style="color:var(--muted);font-weight:400;font-size:11px;">(${folderLabel})</span>`
+          : item.name;
+        row.appendChild(nameEl);
+
+        const actions = document.createElement('div');
+        actions.className = 'model-tile-actions';
+
+        if (admin) {
+          const folderSel = document.createElement('select');
+          const options = [...catalog.folders, UNSORTED_FOLDER];
+          options.forEach((f) => {
+            const opt = document.createElement('option');
+            opt.value = f;
+            opt.textContent = f;
+            if (folderLabel === f) opt.selected = true;
+            folderSel.appendChild(opt);
+          });
+          folderSel.addEventListener('change', () => {
+            item.folder = folderSel.value;
+            autoExpandAncestors(item.folder);
+            saveCatalogState();
+            renderModalCatalog();
+          });
+          actions.appendChild(folderSel);
+        }
+
+        const openBtn = document.createElement('button');
+        openBtn.className = 'btn sm primary';
+        openBtn.textContent = 'Відкрити';
+        openBtn.addEventListener('click', () => selectCatalogModel(item, true));
+        actions.appendChild(openBtn);
+
+        if (admin) {
+          const delBtn = document.createElement('button');
+          delBtn.className = 'btn sm danger';
+          delBtn.textContent = '×';
+          delBtn.title = 'Видалити';
+          delBtn.addEventListener('click', () => {
+            catalog.models = catalog.models.filter((m) => m.id !== item.id);
+            sessionBuffers.delete(item.id);
+            saveCatalogState();
+            renderModalCatalog();
+          });
+          actions.appendChild(delBtn);
+        }
+
+        row.appendChild(actions);
+        modelsPane.appendChild(row);
+      });
+      document.getElementById('catalogCountLabel').textContent = `Показано: ${list.length} з ${catalog.models.length}`;
+    }
+
+    function renderSwatches() {
+      const wrap = document.getElementById('swatches'); wrap.innerHTML = '';
+      const isHardware = state.activeZone === 'hardware';
+      const items = [...(isHardware ? HARDWARE_PRESETS : state.blenderDecors)].sort((a, b) =>
+        getDecorDisplayName(a).localeCompare(getDecorDisplayName(b), 'uk', { sensitivity: 'base' })
+      );
+      const activeSel = state.selections[state.activeZone];
+
+      if (!items.length) {
+        wrap.innerHTML = '<div class="summary" style="grid-column:1/-1;">Декори ще не завантажені.</div>';
+        return;
+      }
+
+      items.forEach((d) => {
+        const isActive = activeSel && activeSel.id === d.id;
+        const displayName = getDecorDisplayName(d);
+        const btn = document.createElement('button');
+        btn.className = 'swatch' + (isActive ? ' active' : '');
+        btn.title = displayName;
+        const chip = document.createElement('span');
+        chip.className = 'swatch-chip';
+        applyChipPreview(chip, d);
+        const text = document.createElement('span');
+        text.innerHTML = `<strong>${displayName}</strong>`;
+        btn.append(chip, text);
+        btn.addEventListener('click', () => {
+          if (state.linkBodyZones && (state.activeZone === 'fasad' || state.activeZone === 'korpus')) {
+            state.selections.fasad = d;
+            state.selections.korpus = d;
+          } else {
+            state.selections[state.activeZone] = d;
+          }
+          renderSwatches();
+          applyMaterials();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function updateSummary() {
+      const f = state.selections.fasad ? getDecorDisplayName(state.selections.fasad) : 'Рідний матеріал';
+      const k = state.selections.korpus ? getDecorDisplayName(state.selections.korpus) : 'Рідний матеріал';
+      const h = state.selections.hardware ? getDecorDisplayName(state.selections.hardware) : 'Рідний матеріал';
+      const sameBody = state.linkBodyZones && state.selections.fasad?.id === state.selections.korpus?.id;
+      const bodyLine = sameBody ? `Фасади + Корпус: ${f}` : `Фасади: ${f}<br>Корпус: ${k}`;
+      document.getElementById('summaryBox').innerHTML = `<strong>Обрана конфігурація:</strong><br>${bodyLine}<br>Фурнітура: ${h}`;
+    }
+
+    document.getElementById('linkBodyZonesCheckbox').addEventListener('change', (e) => {
+      state.linkBodyZones = e.target.checked;
+      if (state.linkBodyZones) {
+        const source = state.selections[state.activeZone === 'korpus' ? 'korpus' : 'fasad'] || state.selections.fasad || state.selections.korpus;
+        if (source) {
+          state.selections.fasad = source;
+          state.selections.korpus = source;
+        }
+      }
+      syncZoneTabsUI();
+      renderSwatches();
+      applyMaterials();
+    });
+
+    function mutateActiveDecorCfg(fn) {
+      const sel = state.selections[state.activeZone];
+      if (!sel) return;
+      const cfg = getDecorCfg(sel.name);
+      fn(cfg); saveDecorConfigs(); renderSwatches(); applyMaterials();
+    }
+
+    document.getElementById('dNameInput').addEventListener('input', (e) => {
+      const sel = state.selections[state.activeZone];
+      if (!sel) return;
+      getDecorCfg(sel.name).label = e.target.value;
+      saveDecorConfigs();
+      document.getElementById('activeDecorLabel').textContent = getDecorDisplayName(sel);
+      renderSwatches(); updateSummary();
+    });
+    document.getElementById('dTintRange').addEventListener('input', (e) => mutateActiveDecorCfg((c) => { c.tint = parseFloat(e.target.value); }));
+    document.getElementById('dRoughToggle').addEventListener('change', (e) => mutateActiveDecorCfg((c) => { c.useRoughness = e.target.checked; }));
+    document.getElementById('dRoughRange').addEventListener('input', (e) => mutateActiveDecorCfg((c) => { c.useRoughness = true; c.roughness = parseFloat(e.target.value); }));
+    document.getElementById('resetDecorBtn').addEventListener('click', () => {
+      const sel = state.selections[state.activeZone]; if (!sel) return;
+      decorConfigs[sel.name] = { ...DEFAULT_DECOR_CFG }; saveDecorConfigs();
+      document.getElementById('dNameInput').value = ''; renderSwatches(); applyMaterials();
+    });
+    document.getElementById('exportDecorCfgBtn').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(decorConfigs, null, 2)], { type: 'application/json' }));
+      a.download = 'decors_settings.json'; a.click();
+    });
+    document.getElementById('importDecorCfgInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      try { decorConfigs = { ...decorConfigs, ...JSON.parse(await file.text()) }; saveDecorConfigs(); renderSwatches(); applyMaterials(); } catch {}
+      e.target.value = '';
+    });
+
+    document.getElementById('libInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      glbLoader.parse(await file.arrayBuffer(), '', (gltf) => extractBlenderLibraryFromGltf(gltf, file.name));
+      e.target.value = '';
+    });
+    document.getElementById('openCatalogBtn').addEventListener('click', () => toggleCatalogModal(true));
+    document.getElementById('closeCatalogBtn').addEventListener('click', () => toggleCatalogModal(false));
+    document.getElementById('catalogModal').addEventListener('click', (e) => { if (e.target.id === 'catalogModal') toggleCatalogModal(false); });
+    document.getElementById('addFolderBtn').addEventListener('click', () => {
+      if (!isAdminMode()) return;
+      const name = document.getElementById('newFolderInput').value.trim().replace(/[\\/]+/g, ' ').trim();
+      if (!name || name === UNSORTED_FOLDER) return;
+      if (!catalog.folders.includes(name)) { catalog.folders = sortFoldersTree([...catalog.folders, name]); saveCatalogState(); }
+      state.activeFolder = name; document.getElementById('newFolderInput').value = ''; renderModalCatalog();
+    });
+    document.getElementById('addCurrentToCatalogBtn').addEventListener('click', () => {
+      if (!isAdminMode()) return;
+      const name = document.getElementById('modelNameInput').value.trim() || state.lastUploadedName || 'Нова модель';
+      const folder = (state.activeFolder === 'ALL' || state.activeFolder === UNSORTED_FOLDER) ? (catalog.folders[0] || UNSORTED_FOLDER) : state.activeFolder;
+      const preset = buildCurrentPreset();
+      const existing = catalog.models.find((m) => m.id === state.activeModelId || m.name === name);
+      if (existing) {
+        existing.name = name;
+        existing.folder = folder;
+        existing.preset = preset;
+        if (state.lastUploadedBuffer) sessionBuffers.set(existing.id, state.lastUploadedBuffer);
+        state.activeModelId = existing.id;
+      } else {
+        const id = `m-${Date.now()}`;
+        if (state.lastUploadedBuffer) sessionBuffers.set(id, state.lastUploadedBuffer);
+        catalog.models.push({ id, name, folder, type: 'glb', url: `./models/${name}.glb`, createdAt: Date.now(), preset });
+        state.activeModelId = id;
+      }
+      autoExpandAncestors(folder);
+      saveCatalogState();
+      renderModalCatalog();
+      document.getElementById('statusBar').textContent = `Збережено модель і пресет: ${name} (${folder})`;
+    });
+    document.getElementById('downloadCatalogBtn').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ folders: catalog.folders, models: catalog.models }, null, 2)], { type: 'application/json' }));
+      a.download = 'catalog.json'; a.click();
+    });
+    document.getElementById('importCatalogInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (Array.isArray(data.folders)) catalog.folders = sortFoldersTree([...data.folders]);
+        if (Array.isArray(data.models)) catalog.models = data.models.filter((m) => m?.id && m?.name).map((m) => ({ type: 'glb', folder: catalog.folders[0] || UNSORTED_FOLDER, createdAt: Date.now(), ...m }));
+        saveCatalogState(); renderModalCatalog();
+      } catch {}
+      e.target.value = '';
+    });
+    document.getElementById('resetStorageBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      catalog.folders = [...DEFAULT_FOLDERS];
+      catalog.models = [...DEFAULT_MODELS];
+      state.activeFolder = 'ALL';
+      state.expandedFolders.clear();
+      renderModalCatalog();
+    });
+    const searchInput = document.getElementById('modalSearchInput');
+    searchInput.addEventListener('input', renderModalCatalog);
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && searchInput.value) {
+        searchInput.value = '';
+        renderModalCatalog();
+      }
+    });
+    document.getElementById('modalSortSelect').addEventListener('input', renderModalCatalog);
+    document.querySelectorAll('.zone-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        state.activeZone = tab.dataset.zone;
+        syncZoneTabsUI();
+        renderSwatches();
+        syncDecorSettingsUI();
+      });
+    });
+    document.getElementById('glbInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const buf = await file.arrayBuffer();
+      const cleanName = file.name.replace(/\.(glb|gltf)$/i, '');
+      state.lastUploadedBuffer = buf; state.lastUploadedName = cleanName;
+      loadGlbFromBuffer(buf, cleanName, `upload-${Date.now()}`);
+      e.target.value = '';
+    });
+    document.getElementById('shotBtn').addEventListener('click', () => {
+      renderer.render(scene, camera);
+      const a = document.createElement('a'); a.href = canvas.toDataURL('image/png');
+      a.download = `${(document.getElementById('modelNameInput').value.trim() || 'model')}.png`; a.click();
+    });
+
+    const rgbeLoader = new RGBELoader(), exrLoader = new EXRLoader();
+    document.getElementById('hdrInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const loader = /\.exr$/i.test(file.name) ? exrLoader : rgbeLoader;
+      const url = URL.createObjectURL(file);
+      loader.load(url, (tex) => { URL.revokeObjectURL(url); if (envRT) envRT.dispose(); envRT = pmrem.fromEquirectangular(tex); tex.dispose(); scene.environment = envRT.texture; applyMaterials(); });
+      e.target.value = '';
+    });
+
+    document.getElementById('modelNameInput').addEventListener('input', updateSummary);
+
+    [['envRange', 'envIntensity', 'envVal', 1], ['expRange', 'exposure', 'expVal', 2]].forEach(([id, key, labelId, dec]) => {
+      document.getElementById(id).addEventListener('input', (e) => { state[key] = parseFloat(e.target.value); document.getElementById(labelId).textContent = state[key].toFixed(dec); applyMaterials(); });
+    });
+
+    window.addEventListener('resize', () => {
+      const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
+      camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h, false);
+    });
+
+    syncZoneTabsUI();
+    renderSwatches();
+    updateSummary();
+    tryLoadBlenderLibrary();
+
+    (async () => {
+      try {
+        const [catRes, cfgRes] = await Promise.all([
+          fetch('./catalog.json', { cache: 'no-store' }),
+          fetch('./decors_settings.json', { cache: 'no-store' })
+        ]);
+        if (cfgRes.ok) {
+          const cfgData = await cfgRes.json();
+          if (cfgData && typeof cfgData === 'object') {
+            decorConfigs = { ...cfgData, ...decorConfigs };
+            saveDecorConfigs();
+          }
+        }
+        if (catRes.ok) {
+          const data = await catRes.json();
+          if (Array.isArray(data.folders)) catalog.folders = sortFoldersTree([...data.folders]);
+          if (Array.isArray(data.models)) {
+            catalog.models = data.models
+              .filter((m) => m?.id && m?.name)
+              .map((m) => ({ type: 'glb', folder: catalog.folders[0] || UNSORTED_FOLDER, createdAt: Date.now(), ...m }));
+          }
+          saveCatalogState();
+          renderModalCatalog();
+          if (catalog.models.length > 0 && !modelRoot.children.length) {
+            selectCatalogModel(catalog.models[0], false);
+          }
+        }
+        renderSwatches();
+        applyMaterials();
+      } catch {}
+    })();
+
+    (function animate(now = performance.now()) {
+      requestAnimationFrame(animate);
+      if (cameraAnim.active) {
+        const dt = Math.min(0.05, Math.max(0, (now - cameraAnim.lastTime) / 1000));
+        cameraAnim.lastTime = now;
+        cameraAnim.progress = Math.min(1, cameraAnim.progress + dt / cameraAnim.duration);
+        const t = 1 - Math.pow(1 - cameraAnim.progress, 3);
+        camera.position.lerpVectors(cameraAnim.startPos, cameraAnim.endPos, t);
+        controls.target.lerpVectors(cameraAnim.startTarget, cameraAnim.endTarget, t);
+        if (cameraAnim.progress >= 1) cameraAnim.active = false;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    })();
+  </script>
+</body>
+</html>

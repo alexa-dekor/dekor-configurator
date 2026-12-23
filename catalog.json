@@ -1,0 +1,123 @@
+{
+  "folders": [
+    "Комодики"
+  ],
+  "models": [
+    {
+      "id": "m-1798021941211",
+      "name": "К-10",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-10.glb",
+      "createdAt": 1798021941211,
+      "preset": {
+        "mapping": {
+          "Craft_Gold_Oak": "korpus",
+          "Craft_White_Oak": "fasad",
+          "К-10_3": "ignore",
+          "К-10_4": "ignore",
+          "Черный": "ignore",
+          "К-10_6": "ignore"
+        },
+        "linkBodyZones": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_24eb2f8b",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_895529b7",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-grey",
+            "name": "Сірий"
+          }
+        },
+        "lighting": {
+          "envIntensity": 1,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Сірий": {
+            "tint": 2,
+            "useRoughness": true,
+            "roughness": 0.45,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798021995323",
+      "name": "К-12",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-12.glb",
+      "createdAt": 1798021995323,
+      "preset": {
+        "mapping": {
+          "Craft_Gold_Oak": "korpus",
+          "Craft_White_Oak": "fasad",
+          "Черный.001": "hardware",
+          "К-12_4": "ignore",
+          "Черный": "ignore",
+          "К-12_6": "ignore"
+        },
+        "linkBodyZones": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_24eb2f8b",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_895529b7",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 1,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    }
+  ]
+}

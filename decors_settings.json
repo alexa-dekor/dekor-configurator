@@ -1,0 +1,142 @@
+{
+  "Anthracite": {
+    "tint": 1,
+    "useRoughness": true,
+    "roughness": 0.68,
+    "label": "Антрацит"
+  },
+  "Concrete_Dark": {
+    "envScale": 1.7,
+    "tint": 1.18,
+    "useRoughness": true,
+    "roughness": 0.65,
+    "label": "Бетон темний"
+  },
+  "Craft_Grey_Oak": {
+    "tint": 1,
+    "useRoughness": true,
+    "roughness": 0.99,
+    "label": "Крафт сірий"
+  },
+  "Grey": {
+    "tint": 0.7,
+    "useRoughness": true,
+    "roughness": 0.68,
+    "label": "Сірий"
+  },
+  "Industrial": {
+    "tint": 0.5,
+    "useRoughness": true,
+    "roughness": 0.99,
+    "label": "Індастріал"
+  },
+  "Macadamia": {
+    "envScale": 1,
+    "tint": 0.7,
+    "useRoughness": true,
+    "roughness": 0.99,
+    "label": "Макадамія"
+  },
+  "Wenge_Magia": {
+    "envScale": 1,
+    "tint": 0.7,
+    "useRoughness": true,
+    "roughness": 0.41,
+    "label": "Магія"
+  },
+  "White": {
+    "envScale": 1,
+    "tint": 0.8,
+    "useRoughness": true,
+    "roughness": 0.09,
+    "label": "Діамант"
+  },
+  "Craft_Gold_Oak": {
+    "tint": 0.6,
+    "useRoughness": true,
+    "roughness": 0.99,
+    "label": "Крафт золотий",
+    "envScale": 1
+  },
+  "Hazelnut": {
+    "tint": 0.86,
+    "useRoughness": true,
+    "roughness": 0.68
+  },
+  "Livorno_Oak": {
+    "tint": 0.8,
+    "useRoughness": true,
+    "roughness": 0.99,
+    "label": "Дуб ліворно"
+  },
+  "Milky_Oak": {
+    "tint": 0.6,
+    "useRoughness": true,
+    "roughness": 0.29,
+    "label": "Молочний"
+  },
+  "Sonoma_Oak": {
+    "tint": 0.9,
+    "useRoughness": true,
+    "roughness": 0.99,
+    "label": "Сонома"
+  },
+  "Swiss_Elm": {
+    "tint": 0.7,
+    "useRoughness": true,
+    "roughness": 0.99
+  },
+  "Style": {
+    "tint": 0.8,
+    "useRoughness": true,
+    "roughness": 0.99,
+    "label": "Стайл бетон"
+  },
+  "Sonoma_Truffle_Oak": {
+    "tint": 0.9,
+    "useRoughness": true,
+    "roughness": 0.99,
+    "label": "Трюфель"
+  },
+  "Natty_Pine": {
+    "tint": 0.9,
+    "useRoughness": true,
+    "roughness": 0.99,
+    "label": "Сосна натті"
+  },
+  "Cashmere": {
+    "tint": 0.5,
+    "useRoughness": true,
+    "roughness": 0.99,
+    "label": "Кашемір"
+  },
+  "Craft_White_Oak": {
+    "tint": 0.7,
+    "useRoughness": true,
+    "roughness": 0.99,
+    "label": "Крафт білий"
+  },
+  "Vintage_Silverjack_Oak": {
+    "tint": 0.9,
+    "useRoughness": true,
+    "roughness": 0.99,
+    "label": "Дуб вінтаж"
+  },
+  "Сірий металік": {
+    "tint": 1.24,
+    "useRoughness": true,
+    "roughness": 0.83
+  },
+  "Чорний": {
+    "tint": 0.4,
+    "useRoughness": true,
+    "roughness": 0.37,
+    "label": ""
+  },
+  "Сірий": {
+    "tint": 2,
+    "useRoughness": true,
+    "roughness": 0.45,
+    "label": ""
+  }
+}
