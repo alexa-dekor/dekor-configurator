@@ -366,7 +366,7 @@
       <canvas id="canvas"></canvas>
       <div class="topbar">
         <div id="modelBadge" class="badge">
-          Модель: <strong id="modelTitle">Модель</strong>
+          Модель: <strong id="modelTitle">Не обрано</strong>
         </div>
         <button id="openCatalogBtn" class="btn primary">Каталог моделей</button>
 
@@ -393,13 +393,13 @@
         </label>
         <button id="exitAdminBtn" class="btn danger admin-only">Вийти з адмінки</button>
       </div>
-      <div id="statusBar" class="status">ЛКМ — обертання, ПКМ — панорама, коліщатко — масштаб</div>
+      <div id="statusBar" class="status">Оберіть модель у каталозі або завантажте .GLB</div>
     </div>
 
     <aside class="sidebar">
       <div class="admin-only">
         <h2>Назва / артикул</h2>
-        <input id="modelNameInput" type="text" value="Модель" />
+        <input id="modelNameInput" type="text" value="" placeholder="Не обрано" />
       </div>
 
       <div>
@@ -578,7 +578,7 @@
       renderModalCatalog();
       document.getElementById('statusBar').textContent = enabled
         ? 'Режим адміністратора активовано'
-        : 'Режим клієнта: оберіть модель та кольори';
+        : 'Режим клієнта: оберіть модель у каталозі';
     }
     function promptAdminLogin() {
       if (isAdminMode()) return;
@@ -887,7 +887,7 @@
     scene.add(modelRoot);
 
     const state = {
-      activeModelId: catalog.models[0]?.id || '',
+      activeModelId: '',
       activeFolder: 'ALL',
       expandedFolders: new Set(),
       activeZone: 'fasad',
@@ -1622,6 +1622,10 @@
       e.target.value = '';
     });
     document.getElementById('shotBtn').addEventListener('click', () => {
+      if (!modelRoot.children.length) {
+        document.getElementById('statusBar').textContent = 'Спочатку оберіть модель для знімка';
+        return;
+      }
       renderer.render(scene, camera);
       const a = document.createElement('a'); a.href = canvas.toDataURL('image/png');
       a.download = `${(document.getElementById('modelNameInput').value.trim() || 'model')}.png`; a.click();
@@ -1675,9 +1679,6 @@
           }
           saveCatalogState();
           renderModalCatalog();
-          if (catalog.models.length > 0 && !modelRoot.children.length) {
-            selectCatalogModel(catalog.models[0], false);
-          }
         }
         renderSwatches();
         applyMaterials();
