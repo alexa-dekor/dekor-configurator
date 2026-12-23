@@ -435,13 +435,10 @@
         width: 100%;
         justify-content: center;
       }
-      .badge, .btn, label.btn, .view-btn {
+      .badge, .btn, label.btn {
         min-height: 38px;
         font-size: 12px;
         white-space: nowrap;
-      }
-      .view-bar {
-        padding: 2px;
       }
       .status {
         bottom: calc(10px + env(safe-area-inset-bottom, 0px));
@@ -522,13 +519,6 @@
         </div>
         <button id="openCatalogBtn" class="btn primary">Каталог моделей</button>
 
-        <div class="view-bar" role="group" aria-label="Види камери">
-          <button class="view-btn active" data-view="iso" title="Перспектива 3/4 (1)">3/4</button>
-          <button class="view-btn" data-view="front" title="Вигляд спереду (2)">Спереду</button>
-          <button class="view-btn" data-view="side" title="Вигляд збоку (3)">Збоку</button>
-          <button class="view-btn" data-view="top" title="Вигляд зверху (4)">Зверху</button>
-          <button class="view-btn" data-view="reset" title="Скинути камеру (5)">Скинути</button>
-        </div>
 
         <span class="admin-pill admin-only">Адмін-режим</span>
         <label class="btn admin-only">
@@ -782,8 +772,7 @@
       }
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      const viewByKey = { '1': 'iso', '2': 'front', '3': 'side', '4': 'top', '5': 'reset' };
-      if (viewByKey[e.key]) animateCameraTo(viewByKey[e.key]);
+
     });
     document.getElementById('exitAdminBtn').addEventListener('click', () => setAdminMode(false));
 
@@ -917,11 +906,7 @@
       lastTime: 0
     };
 
-    function setActiveViewButton(viewName) {
-      document.querySelectorAll('.view-btn').forEach((btn) => {
-        btn.classList.toggle('active', Boolean(viewName) && btn.dataset.view === viewName);
-      });
-    }
+    function setActiveViewButton() {}
 
     function getModelFrameMetrics() {
       const box = new THREE.Box3().setFromObject(modelRoot);
@@ -981,9 +966,6 @@
       setActiveViewButton(viewName === 'reset' ? 'iso' : viewName);
     }
 
-    document.querySelectorAll('.view-btn').forEach((btn) => {
-      btn.addEventListener('click', () => animateCameraTo(btn.dataset.view));
-    });
     controls.addEventListener('start', () => {
       cameraAnim.active = false;
       setActiveViewButton(null);
