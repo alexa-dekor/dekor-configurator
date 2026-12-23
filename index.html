@@ -440,8 +440,20 @@
         font-size: 12px;
         white-space: nowrap;
       }
-      .status {
+      .desktop-shot-actions { display: none !important; }
+      .mobile-shot-btn {
+        position: fixed;
+        left: 10px;
+        right: 10px;
         bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        z-index: 20;
+        justify-content: center;
+        min-height: 40px;
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.96);
+      }
+      .status {
+        bottom: calc(58px + env(safe-area-inset-bottom, 0px));
         left: 10px;
         right: 10px;
         max-width: none;
@@ -537,6 +549,7 @@
         <button id="toggleSidebarBtn" class="btn mobile-only" aria-expanded="false" aria-controls="sidebar">Налаштування</button>
       </div>
       <div id="statusBar" class="status empty-prompt">Оберіть модель у каталозі</div>
+      <button id="mobileShotBtn" class="btn mobile-only mobile-shot-btn" type="button">PNG кадр</button>
     </div>
 
     <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
@@ -619,7 +632,7 @@
 
       <div id="summaryBox" class="summary" style="margin-top:auto;"></div>
 
-      <div class="actions">
+      <div class="actions desktop-shot-actions">
         <button id="shotBtn" class="btn">PNG кадр</button>
       </div>
     </aside>
@@ -1802,12 +1815,16 @@ ${gapSnippet}`;
       loadGlbFromBuffer(buf, cleanName, `upload-${Date.now()}`);
       e.target.value = '';
     });
-    document.getElementById('shotBtn').addEventListener('click', () => {
+    function exportPngShot() {
       if (!modelRoot.children.length) return;
       renderer.render(scene, camera);
-      const a = document.createElement('a'); a.href = canvas.toDataURL('image/png');
-      a.download = `${(document.getElementById('modelNameInput').value.trim() || 'model')}.png`; a.click();
-    });
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `${(document.getElementById('modelNameInput').value.trim() || 'model')}.png`;
+      a.click();
+    }
+    document.getElementById('shotBtn').addEventListener('click', exportPngShot);
+    document.getElementById('mobileShotBtn').addEventListener('click', exportPngShot);
 
     const rgbeLoader = new RGBELoader(), exrLoader = new EXRLoader();
     document.getElementById('hdrInput').addEventListener('change', (e) => {
