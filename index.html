@@ -128,14 +128,39 @@
     .btn:disabled { opacity: 0.45; cursor: default; }
     input[type="file"] { display: none; }
 
+    .mobile-only { display: none !important; }
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      z-index: 35;
+      backdrop-filter: blur(2px);
+    }
+    .sidebar-backdrop.open { display: block; }
+    .mobile-sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 2px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: -14px;
+      background: var(--panel);
+      z-index: 2;
+    }
+
     .sidebar {
       background: var(--panel);
       border-left: 1px solid var(--border);
       padding: 14px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
       gap: 14px;
+      z-index: 40;
     }
     h2 {
       margin: 0 0 8px;
@@ -271,6 +296,22 @@
       backdrop-filter: blur(8px);
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
     }
+    .status.empty-prompt {
+      left: 50%;
+      bottom: 50%;
+      transform: translate(-50%, 50%);
+      padding: 14px 24px;
+      border-radius: 14px;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.95);
+      border-color: var(--border);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+      text-align: center;
+      max-width: calc(100% - 48px);
+      pointer-events: none;
+    }
 
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
@@ -358,6 +399,97 @@
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
       padding: 12px 16px; border-top: 1px solid var(--border); background: var(--panel-2);
     }
+
+    @media (max-width: 900px) {
+      body.is-admin .admin-only {
+        display: none !important;
+      }
+      html, body {
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .mobile-only { display: inline-flex !important; }
+      .app {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr;
+        height: 100dvh;
+      }
+      .topbar {
+        top: calc(8px + env(safe-area-inset-top, 0px));
+        left: 8px;
+        right: 8px;
+        gap: 6px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .topbar::-webkit-scrollbar { display: none; }
+      .topbar > * { flex: 0 0 auto; }
+      .badge, .btn, label.btn, .view-btn {
+        min-height: 38px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .view-bar { padding: 2px; }
+      .status {
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        left: 10px;
+        right: 10px;
+        max-width: none;
+        font-size: 12px;
+      }
+      .status.empty-prompt {
+        left: 50%;
+        right: auto;
+        bottom: 50%;
+        transform: translate(-50%, 50%);
+        font-size: 17px;
+        padding: 12px 18px;
+        width: min(86vw, 340px);
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(92vw, 390px);
+        max-width: 100%;
+        height: 100dvh;
+        border-left: 1px solid var(--border);
+        box-shadow: -12px 0 36px rgba(15, 23, 42, 0.22);
+        transform: translateX(100%);
+        transition: transform 0.24s ease;
+        padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      }
+      .sidebar.open { transform: translateX(0); }
+
+      .modal-backdrop {
+        padding: 8px;
+        align-items: flex-end;
+      }
+      .modal {
+        width: 100%;
+        max-height: 92dvh;
+        border-radius: 14px 14px 0 0;
+      }
+      .modal-body {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+        min-height: 0;
+      }
+      .folders-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        max-height: 150px;
+        padding: 8px 10px;
+      }
+      .model-tile { flex-wrap: wrap; gap: 6px; }
+      .model-tile-name { flex: 1 1 100%; }
+      .model-tile-actions { width: 100%; justify-content: flex-end; }
+    }
   </style>
 </head>
 <body>
@@ -392,11 +524,17 @@
           <input id="hdrInput" type="file" accept=".hdr,.exr" />
         </label>
         <button id="exitAdminBtn" class="btn danger admin-only">Вийти з адмінки</button>
+        <button id="toggleSidebarBtn" class="btn mobile-only" aria-expanded="false" aria-controls="sidebar">Налаштування</button>
       </div>
-      <div id="statusBar" class="status">Оберіть модель у каталозі або завантажте .GLB</div>
+      <div id="statusBar" class="status empty-prompt">Оберіть модель у каталозі</div>
     </div>
 
-    <aside class="sidebar">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="mobile-sidebar-header mobile-only">
+        <strong>Налаштування</strong>
+        <button id="closeSidebarBtn" class="btn sm" type="button">Закрити</button>
+      </div>
       <div class="admin-only">
         <h2>Назва / артикул</h2>
         <input id="modelNameInput" type="text" value="" placeholder="Не обрано" />
@@ -434,17 +572,14 @@
             <div class="control-row"><span>Назва декору (для клієнта)</span><span id="origDecorName" style="color:var(--muted);font-size:11px;"></span></div>
             <input id="dNameInput" type="text" placeholder="Введіть нову назву..." />
           </div>
-
           <div class="control-row"><span>Яскравість кольору (×)</span><span id="dTintVal">1.00</span></div>
           <input id="dTintRange" type="range" min="0.4" max="2.2" step="0.02" value="1.00" />
-
           <label class="toggle-row">
             <span>Власна шорсткість</span>
             <input id="dRoughToggle" type="checkbox" />
           </label>
           <div class="control-row"><span>Roughness</span><span id="dRoughVal">0.68</span></div>
           <input id="dRoughRange" type="range" min="0.05" max="1" step="0.02" value="0.68" />
-
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
             <button id="resetDecorBtn" class="btn sm">Скинути декор</button>
             <button id="exportDecorCfgBtn" class="btn sm">Експорт JSON</button>
@@ -470,10 +605,7 @@
       </div>
 
       <div id="summaryBox" class="summary" style="margin-top:auto;"></div>
-
-      <div class="actions">
-        <button id="shotBtn" class="btn">PNG кадр</button>
-      </div>
+      <div class="actions"><button id="shotBtn" class="btn">PNG кадр</button></div>
     </aside>
   </div>
 
@@ -501,10 +633,7 @@
       </div>
       <div class="modal-footer">
         <div class="admin-only" style="display:flex;flex-wrap:wrap;gap:8px;">
-          <label class="btn sm">
-            Імпорт catalog.json
-            <input id="importCatalogInput" type="file" accept=".json,application/json" />
-          </label>
+          <label class="btn sm">Імпорт catalog.json<input id="importCatalogInput" type="file" accept=".json,application/json" /></label>
           <button id="downloadCatalogBtn" class="btn sm">Завантажити catalog.json</button>
           <button id="resetStorageBtn" class="btn sm danger">Очистити локальний каталог</button>
         </div>
@@ -536,52 +665,47 @@
     const DECOR_CFG_KEY = 'furniture_decor_cfg_v1';
     const DECORS_LIBRARY_URL = './decors_library.glb';
     const UNSORTED_FOLDER = 'Без папки';
-
     const DEFAULT_FOLDERS = [];
     const DEFAULT_MODELS = [];
-
     const DEFAULT_DECOR_CFG = { tint: 1.0, useRoughness: false, roughness: 0.68, label: '' };
     const sessionBuffers = new Map();
     const previewUrlCache = new Map();
 
-    function getFolderBaseName(path) {
-      const parts = path.split('/');
-      return parts[parts.length - 1];
-    }
-    function sortFoldersTree(folders) {
-      return [...folders].sort((a, b) => a.localeCompare(b, 'uk'));
-    }
-    function isFolderOrDescendant(path, target) {
-      return Boolean(path && target && (path === target || path.startsWith(target + '/')));
-    }
+    function getFolderBaseName(path) { return path.split('/').pop(); }
+    function sortFoldersTree(folders) { return [...folders].sort((a, b) => a.localeCompare(b, 'uk')); }
+    function isFolderOrDescendant(path, target) { return Boolean(path && target && (path === target || path.startsWith(target + '/'))); }
     function buildFolderTree(folders) {
       const root = { name: '', path: '', children: new Map() };
       for (const fullPath of sortFoldersTree(folders)) {
         const parts = fullPath.split('/').filter(Boolean);
-        let curr = root;
-        let acc = '';
+        let curr = root, acc = '';
         for (const part of parts) {
           acc = acc ? `${acc}/${part}` : part;
-          if (!curr.children.has(part)) {
-            curr.children.set(part, { name: part, path: acc, children: new Map() });
-          }
+          if (!curr.children.has(part)) curr.children.set(part, { name: part, path: acc, children: new Map() });
           curr = curr.children.get(part);
         }
       }
       return root;
     }
 
-    function isAdminMode() { return document.body.classList.contains('is-admin'); }
+    function setStatusMessage(text, isEmptyPrompt = false) {
+      const el = document.getElementById('statusBar');
+      el.textContent = text;
+      el.classList.toggle('empty-prompt', Boolean(isEmptyPrompt));
+    }
+
+    function isMobileViewport() { return window.matchMedia('(max-width: 900px)').matches; }
+    function isAdminMode() { return !isMobileViewport() && document.body.classList.contains('is-admin'); }
     function setAdminMode(enabled) {
       document.body.classList.toggle('is-admin', enabled);
       try { sessionStorage.setItem(ADMIN_STORAGE_KEY, enabled ? '1' : '0'); } catch {}
       renderModalCatalog();
-      document.getElementById('statusBar').textContent = enabled
-        ? 'Режим адміністратора активовано'
-        : 'Режим клієнта: оберіть модель у каталозі';
+      if (enabled) setStatusMessage('Режим адміністратора активовано', false);
+      else if (!modelRoot.children.length) setStatusMessage('Оберіть модель у каталозі', true);
+      else setStatusMessage('ЛКМ — обертання, ПКМ — панорама, коліщатко — масштаб', false);
     }
     function promptAdminLogin() {
-      if (isAdminMode()) return;
+      if (isMobileViewport() || isAdminMode()) return;
       const pin = prompt('Введіть PIN-код адміністратора:');
       if (pin === null) return;
       if (pin === ADMIN_PIN) setAdminMode(true);
@@ -589,12 +713,11 @@
     }
 
     const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('admin') === '1' || sessionStorage.getItem(ADMIN_STORAGE_KEY) === '1') {
-      document.body.classList.add('is-admin');
-    }
+    if (urlParams.get('admin') === '1' || sessionStorage.getItem(ADMIN_STORAGE_KEY) === '1') document.body.classList.add('is-admin');
 
     let badgeClicks = 0, badgeTimer = null;
     document.getElementById('modelBadge').addEventListener('click', () => {
+      if (isMobileViewport()) return;
       badgeClicks += 1;
       clearTimeout(badgeTimer);
       badgeTimer = setTimeout(() => { badgeClicks = 0; }, 600);
@@ -613,9 +736,7 @@
     });
     document.getElementById('exitAdminBtn').addEventListener('click', () => setAdminMode(false));
 
-    function loadJsonStorage(key, fallback) {
-      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
-    }
+    function loadJsonStorage(key, fallback) { try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; } }
     function loadCatalogState() {
       const parsed = loadJsonStorage(STORAGE_KEY, null);
       if (!parsed) return { folders: [...DEFAULT_FOLDERS], models: [...DEFAULT_MODELS] };
@@ -625,22 +746,12 @@
       };
     }
     function saveCatalogState() {
-      try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({
-            folders: catalog.folders,
-            models: catalog.models.map(({ buffer, ...rest }) => rest)
-          })
-        );
-      } catch {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ folders: catalog.folders, models: catalog.models.map(({ buffer, ...rest }) => rest) })); } catch {}
     }
 
     const catalog = loadCatalogState();
     let decorConfigs = loadJsonStorage(DECOR_CFG_KEY, {});
-    function saveDecorConfigs() {
-      try { localStorage.setItem(DECOR_CFG_KEY, JSON.stringify(decorConfigs)); } catch {}
-    }
+    function saveDecorConfigs() { try { localStorage.setItem(DECOR_CFG_KEY, JSON.stringify(decorConfigs)); } catch {} }
     function getDecorCfg(name) {
       if (!name) return { ...DEFAULT_DECOR_CFG };
       if (!decorConfigs[name]) decorConfigs[name] = { ...DEFAULT_DECOR_CFG };
@@ -663,51 +774,31 @@
     function textureToDataUrl(tex) {
       const src = tex?.source?.data || tex?.image;
       if (!src) return null;
-
       const w = src.videoWidth || src.naturalWidth || src.width;
       const h = src.videoHeight || src.naturalHeight || src.height;
       if (!w || !h) return null;
       if (src instanceof HTMLImageElement && !src.complete) return null;
-
       try {
         const c = document.createElement('canvas');
-        c.width = 64;
-        c.height = 64;
-        const ctx = c.getContext('2d');
-        ctx.drawImage(src, 0, 0, 64, 64);
+        c.width = 64; c.height = 64;
+        c.getContext('2d').drawImage(src, 0, 0, 64, 64);
         return c.toDataURL('image/jpeg', 0.85);
-      } catch {
-        return null;
-      }
+      } catch { return null; }
     }
 
     function applyChipPreview(chipEl, item) {
       const cfg = getDecorCfg(item.name);
       const tint = cfg.tint ?? 1.0;
       const mat = item.material;
-
-      const fallbackColor = mat && mat.color
-        ? colorToSrgbHex(mat.color, 1.0)
-        : (item.color || '#c4bfb6');
-
+      const fallbackColor = mat && mat.color ? colorToSrgbHex(mat.color, 1.0) : (item.color || '#c4bfb6');
       chipEl.style.backgroundImage = 'none';
       chipEl.style.backgroundColor = fallbackColor;
       chipEl.style.filter = Math.abs(tint - 1.0) < 0.01 ? 'none' : `brightness(${tint})`;
-
       const map = mat?.map;
       if (!map) return;
-
-      const key = map.uuid;
-      let url = previewUrlCache.get(key);
-      if (!url) {
-        url = textureToDataUrl(map);
-        if (url) previewUrlCache.set(key, url);
-      }
-
-      if (url) {
-        chipEl.style.backgroundImage = `url("${url}")`;
-        chipEl.style.backgroundColor = 'transparent';
-      }
+      let url = previewUrlCache.get(map.uuid);
+      if (!url) { url = textureToDataUrl(map); if (url) previewUrlCache.set(map.uuid, url); }
+      if (url) { chipEl.style.backgroundImage = `url("${url}")`; chipEl.style.backgroundColor = 'transparent'; }
     }
 
     const canvas = document.getElementById('canvas');
@@ -722,7 +813,6 @@
 
     const scene = new THREE.Scene();
     scene.background = null;
-
     const camera = new THREE.PerspectiveCamera(38, (canvas.clientWidth || 1) / (canvas.clientHeight || 1), 0.05, 50);
     camera.position.set(1.25, 0.92, 1.45);
 
@@ -730,89 +820,45 @@
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.target.set(0, 0.36, 0);
+    canvas.style.touchAction = 'none';
 
-    const cameraAnim = {
-      active: false,
-      startPos: new THREE.Vector3(),
-      endPos: new THREE.Vector3(),
-      startTarget: new THREE.Vector3(),
-      endTarget: new THREE.Vector3(),
-      progress: 0,
-      duration: 0.45,
-      lastTime: 0
-    };
-
-    function setActiveViewButton(viewName) {
-      document.querySelectorAll('.view-btn').forEach((btn) => {
-        btn.classList.toggle('active', Boolean(viewName) && btn.dataset.view === viewName);
-      });
-    }
-
+    const cameraAnim = { active: false, startPos: new THREE.Vector3(), endPos: new THREE.Vector3(), startTarget: new THREE.Vector3(), endTarget: new THREE.Vector3(), progress: 0, duration: 0.45, lastTime: 0 };
+    function setActiveViewButton(viewName) { document.querySelectorAll('.view-btn').forEach((btn) => btn.classList.toggle('active', Boolean(viewName) && btn.dataset.view === viewName)); }
     function getModelFrameMetrics() {
       const box = new THREE.Box3().setFromObject(modelRoot);
-      if (box.isEmpty()) {
-        return { center: new THREE.Vector3(0, 0.36, 0), radius: 0.75, height: 0.72 };
-      }
-      const size = new THREE.Vector3();
-      const center = new THREE.Vector3();
-      box.getSize(size);
-      box.getCenter(center);
-      const radius = Math.max(size.length() * 0.5, 0.45);
-      return { center, radius, height: size.y };
+      if (box.isEmpty()) return { center: new THREE.Vector3(0, 0.36, 0), radius: 0.75, height: 0.72 };
+      const size = new THREE.Vector3(), center = new THREE.Vector3();
+      box.getSize(size); box.getCenter(center);
+      return { center, radius: Math.max(size.length() * 0.5, 0.45), height: size.y };
     }
-
     function animateCameraTo(viewName) {
       const box = new THREE.Box3().setFromObject(modelRoot);
       const { center, radius } = getModelFrameMetrics();
-
       const fv = THREE.MathUtils.degToRad(camera.fov);
       const fh = 2 * Math.atan(Math.tan(fv * 0.5) * Math.max(camera.aspect, 0.75));
       const limitingHalfFov = Math.max(0.25, Math.min(fv, fh) * 0.5);
-
       let padding = 1.55;
       const dir = new THREE.Vector3();
-
-      if (viewName === 'front') {
-        dir.set(0, 0.14, 1).normalize();
-        padding = 1.5;
-      } else if (viewName === 'side') {
-        dir.set(1, 0.16, 0).normalize();
-        padding = 1.5;
-      } else if (viewName === 'top') {
-        dir.set(0.001, 1, 0.14).normalize();
-        padding = 1.75;
-      } else if (viewName === 'reset') {
-        dir.set(0.78, 0.54, 0.90).normalize();
-        padding = 1.65;
-      } else {
-        dir.set(0.76, 0.52, 0.88).normalize();
-      }
-
+      if (viewName === 'front') { dir.set(0, 0.14, 1).normalize(); padding = 1.5; }
+      else if (viewName === 'side') { dir.set(1, 0.16, 0).normalize(); padding = 1.5; }
+      else if (viewName === 'top') { dir.set(0.001, 1, 0.14).normalize(); padding = 1.75; }
+      else if (viewName === 'reset') { dir.set(0.78, 0.54, 0.90).normalize(); padding = 1.65; }
+      else dir.set(0.76, 0.52, 0.88).normalize();
       let dist = (radius / Math.sin(limitingHalfFov)) * 0.62 * padding;
       if (!box.isEmpty()) {
-        const size = new THREE.Vector3();
-        box.getSize(size);
-        const maxSpan = Math.max(size.x, size.y, size.z);
-        dist = Math.max(dist, (maxSpan * 0.5) / Math.tan(limitingHalfFov) * padding);
+        const size = new THREE.Vector3(); box.getSize(size);
+        dist = Math.max(dist, (Math.max(size.x, size.y, size.z) * 0.5) / Math.tan(limitingHalfFov) * padding);
       }
-
       cameraAnim.startPos.copy(camera.position);
       cameraAnim.endPos.copy(center).addScaledVector(dir, dist);
       cameraAnim.startTarget.copy(controls.target);
       cameraAnim.endTarget.copy(center);
-      cameraAnim.progress = 0;
-      cameraAnim.lastTime = performance.now();
-      cameraAnim.active = true;
+      cameraAnim.progress = 0; cameraAnim.lastTime = performance.now(); cameraAnim.active = true;
       setActiveViewButton(viewName === 'reset' ? 'iso' : viewName);
     }
 
-    document.querySelectorAll('.view-btn').forEach((btn) => {
-      btn.addEventListener('click', () => animateCameraTo(btn.dataset.view));
-    });
-    controls.addEventListener('start', () => {
-      cameraAnim.active = false;
-      setActiveViewButton(null);
-    });
+    document.querySelectorAll('.view-btn').forEach((btn) => btn.addEventListener('click', () => animateCameraTo(btn.dataset.view)));
+    controls.addEventListener('start', () => { cameraAnim.active = false; setActiveViewButton(null); });
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
@@ -824,14 +870,9 @@
     keyLight.position.set(2.8, 4.4, 2.4);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(2048, 2048);
-    keyLight.shadow.camera.near = 0.5;
-    keyLight.shadow.camera.far = 14;
-    keyLight.shadow.camera.left = -2.2;
-    keyLight.shadow.camera.right = 2.2;
-    keyLight.shadow.camera.top = 2.2;
-    keyLight.shadow.camera.bottom = -2.2;
-    keyLight.shadow.bias = -0.0002;
-    keyLight.shadow.normalBias = 0.015;
+    keyLight.shadow.camera.near = 0.5; keyLight.shadow.camera.far = 14;
+    keyLight.shadow.camera.left = -2.2; keyLight.shadow.camera.right = 2.2; keyLight.shadow.camera.top = 2.2; keyLight.shadow.camera.bottom = -2.2;
+    keyLight.shadow.bias = -0.0002; keyLight.shadow.normalBias = 0.015;
     scene.add(keyLight);
 
     const rimLight = new THREE.DirectionalLight('#dce9ff', 0.65);
@@ -851,18 +892,7 @@
         shader.uniforms.uGapStrength = gapUniforms.uGapStrength;
         shader.fragmentShader = shader.fragmentShader
           .replace('#include <common>', `#include <common>\nuniform float uGapStrength;`)
-          .replace(
-            '#include <dithering_fragment>',
-            `vec3 nView = normalize(vNormal);
-            float downFacing = clamp(-nView.y * 0.75 + 0.10, 0.0, 1.0);
-            float aoFactor = 1.0;
-            #ifdef USE_AOMAP
-              aoFactor = texture2D(aoMap, vAoMapUv).r;
-            #endif
-            float cavityMask = clamp((1.0 - aoFactor) * 1.2 + downFacing * 0.25, 0.0, 1.0);
-            gl_FragColor.rgb *= mix(1.0, 0.52, cavityMask * uGapStrength);
-            #include <dithering_fragment>`
-          );
+          .replace('#include <dithering_fragment>', `vec3 nView = normalize(vNormal); float downFacing = clamp(-nView.y * 0.75 + 0.10, 0.0, 1.0); float aoFactor = 1.0; #ifdef USE_AOMAP\n aoFactor = texture2D(aoMap, vAoMapUv).r;\n #endif\n float cavityMask = clamp((1.0 - aoFactor) * 1.2 + downFacing * 0.25, 0.0, 1.0); gl_FragColor.rgb *= mix(1.0, 0.52, cavityMask * uGapStrength); #include <dithering_fragment>`);
       };
       mat.needsUpdate = true;
     }
@@ -887,57 +917,33 @@
     scene.add(modelRoot);
 
     const state = {
-      activeModelId: '',
-      activeFolder: 'ALL',
-      expandedFolders: new Set(),
-      activeZone: 'fasad',
-      linkBodyZones: false,
-      blenderDecors: [],
+      activeModelId: '', activeFolder: 'ALL', expandedFolders: new Set(),
+      activeZone: 'fasad', linkBodyZones: false, blenderDecors: [],
       selections: { fasad: null, korpus: null, hardware: HARDWARE_PRESETS[0] },
-      envIntensity: 1.0,
-      exposure: 1.0,
-      meshEntries: [],
-      lastUploadedBuffer: null,
-      lastUploadedName: ''
+      envIntensity: 1.0, exposure: 1.0, meshEntries: [], lastUploadedBuffer: null, lastUploadedName: ''
     };
 
     function autoExpandAncestors(folderPath) {
       if (!folderPath || !folderPath.includes('/')) return;
       const parts = folderPath.split('/');
       let acc = '';
-      for (let i = 0; i < parts.length - 1; i++) {
-        acc = acc ? `${acc}/${parts[i]}` : parts[i];
-        state.expandedFolders.add(acc);
-      }
+      for (let i = 0; i < parts.length - 1; i++) { acc = acc ? `${acc}/${parts[i]}` : parts[i]; state.expandedFolders.add(acc); }
     }
 
     function buildCurrentPreset() {
       const mapping = {};
-      for (const entry of state.meshEntries) {
-        if (entry.name) mapping[entry.name] = entry.zone;
-      }
+      for (const entry of state.meshEntries) if (entry.name) mapping[entry.name] = entry.zone;
       const decorOverrides = {};
-      const usedNames = new Set([
-        ...Object.keys(mapping),
-        state.selections.fasad?.name,
-        state.selections.korpus?.name,
-        state.selections.hardware?.name
-      ].filter(Boolean));
-      for (const name of usedNames) {
-        if (decorConfigs[name]) decorOverrides[name] = { ...DEFAULT_DECOR_CFG, ...decorConfigs[name] };
-      }
+      const usedNames = new Set([...Object.keys(mapping), state.selections.fasad?.name, state.selections.korpus?.name, state.selections.hardware?.name].filter(Boolean));
+      for (const name of usedNames) if (decorConfigs[name]) decorOverrides[name] = { ...DEFAULT_DECOR_CFG, ...decorConfigs[name] };
       return {
-        mapping,
-        linkBodyZones: Boolean(state.linkBodyZones),
+        mapping, linkBodyZones: Boolean(state.linkBodyZones),
         selections: {
           fasad: state.selections.fasad ? { id: state.selections.fasad.id, name: state.selections.fasad.name } : null,
           korpus: state.selections.korpus ? { id: state.selections.korpus.id, name: state.selections.korpus.name } : null,
           hardware: state.selections.hardware ? { id: state.selections.hardware.id, name: state.selections.hardware.name } : null
         },
-        lighting: {
-          envIntensity: state.envIntensity,
-          exposure: state.exposure
-        },
+        lighting: { envIntensity: state.envIntensity, exposure: state.exposure },
         decorOverrides
       };
     }
@@ -950,53 +956,31 @@
 
     function applyModelPreset(preset) {
       if (!preset || typeof preset !== 'object') return;
-
-      if (preset.decorOverrides && typeof preset.decorOverrides === 'object') {
-        decorConfigs = { ...decorConfigs, ...preset.decorOverrides };
-        saveDecorConfigs();
-      }
-
+      if (preset.decorOverrides && typeof preset.decorOverrides === 'object') { decorConfigs = { ...decorConfigs, ...preset.decorOverrides }; saveDecorConfigs(); }
       if (preset.mapping && typeof preset.mapping === 'object') {
-        for (const entry of state.meshEntries) {
-          if (preset.mapping[entry.name]) entry.zone = preset.mapping[entry.name];
-        }
+        for (const entry of state.meshEntries) if (preset.mapping[entry.name]) entry.zone = preset.mapping[entry.name];
         renderMappingList();
       }
-
       state.linkBodyZones = Boolean(preset.linkBodyZones);
       document.getElementById('linkBodyZonesCheckbox').checked = state.linkBodyZones;
-
       const fSel = findDecorByPresetRef(preset.selections?.fasad, false);
       const kSel = findDecorByPresetRef(preset.selections?.korpus, false);
       const hSel = findDecorByPresetRef(preset.selections?.hardware, true);
       if (fSel) state.selections.fasad = fSel;
       if (kSel) state.selections.korpus = kSel;
       if (hSel) state.selections.hardware = hSel;
-
       if (preset.lighting) {
-        if (typeof preset.lighting.envIntensity === 'number') {
-          state.envIntensity = preset.lighting.envIntensity;
-          document.getElementById('envRange').value = state.envIntensity;
-          document.getElementById('envVal').textContent = state.envIntensity.toFixed(1);
-        }
-        if (typeof preset.lighting.exposure === 'number') {
-          state.exposure = preset.lighting.exposure;
-          document.getElementById('expRange').value = state.exposure;
-          document.getElementById('expVal').textContent = state.exposure.toFixed(2);
-        }
+        if (typeof preset.lighting.envIntensity === 'number') { state.envIntensity = preset.lighting.envIntensity; document.getElementById('envRange').value = state.envIntensity; document.getElementById('envVal').textContent = state.envIntensity.toFixed(1); }
+        if (typeof preset.lighting.exposure === 'number') { state.exposure = preset.lighting.exposure; document.getElementById('expRange').value = state.exposure; document.getElementById('expVal').textContent = state.exposure.toFixed(2); }
       }
-
-      syncZoneTabsUI();
-      renderSwatches();
-      applyMaterials();
+      syncZoneTabsUI(); renderSwatches(); applyMaterials();
     }
 
     function syncZoneTabsUI() {
       const linkedBody = state.linkBodyZones && (state.activeZone === 'fasad' || state.activeZone === 'korpus');
       document.querySelectorAll('.zone-tab').forEach((tab) => {
         const z = tab.dataset.zone;
-        const isActive = linkedBody ? (z === 'fasad' || z === 'korpus') : (z === state.activeZone);
-        tab.classList.toggle('active', isActive);
+        tab.classList.toggle('active', linkedBody ? (z === 'fasad' || z === 'korpus') : (z === state.activeZone));
       });
     }
 
@@ -1005,10 +989,7 @@
       captureBaseMaterial(mat);
       const base = baseMaterialSnapshot.get(mat);
       const cfg = getDecorCfg(decorName);
-      if (mat.color && base.color) {
-        const lift = mat.map ? 1.15 : 1.0;
-        mat.color.copy(base.color).multiplyScalar(cfg.tint * lift);
-      }
+      if (mat.color && base.color) mat.color.copy(base.color).multiplyScalar(cfg.tint * (mat.map ? 1.15 : 1.0));
       if ('roughness' in mat) mat.roughness = cfg.useRoughness ? cfg.roughness : base.roughness;
       mat.needsUpdate = true;
     }
@@ -1021,12 +1002,12 @@
     function applyMaterials() {
       gapUniforms.uGapStrength.value = 0.45;
       fillLight.intensity = 0.55;
-      for (const d of state.blenderDecors) if (d && d.material) patchMaterialAutoGap(d.material);
+      for (const d of state.blenderDecors) if (d?.material) patchMaterialAutoGap(d.material);
       for (const entry of state.meshEntries) {
         if (entry.zone === 'gap') { setMeshSlotMaterial(entry, gapShadowMaterial); continue; }
         if (entry.zone === 'ignore' || entry.zone === 'native') { captureBaseMaterial(entry.originalMaterial); setMeshSlotMaterial(entry, entry.originalMaterial); continue; }
         const sel = state.selections[entry.zone];
-        if (sel && sel.material) { applyDecorCfgToMaterial(sel.material, sel.name); setMeshSlotMaterial(entry, sel.material); }
+        if (sel?.material) { applyDecorCfgToMaterial(sel.material, sel.name); setMeshSlotMaterial(entry, sel.material); }
         else { captureBaseMaterial(entry.originalMaterial); setMeshSlotMaterial(entry, entry.originalMaterial); }
       }
       scene.environmentIntensity = state.envIntensity;
@@ -1042,10 +1023,7 @@
       document.getElementById('activeDecorLabel').textContent = sel ? getDecorDisplayName(sel) : '—';
       document.getElementById('origDecorName').textContent = sel ? sel.name : '';
       const dNameInput = document.getElementById('dNameInput');
-      if (document.activeElement !== dNameInput) {
-        dNameInput.value = sel ? (cfg.label || '') : '';
-        dNameInput.placeholder = sel ? sel.name : 'Оберіть декор...';
-      }
+      if (document.activeElement !== dNameInput) { dNameInput.value = sel ? (cfg.label || '') : ''; dNameInput.placeholder = sel ? sel.name : 'Оберіть декор...'; }
       dNameInput.disabled = !sel;
       document.getElementById('dTintRange').value = cfg.tint;
       document.getElementById('dTintVal').textContent = cfg.tint.toFixed(2);
@@ -1055,14 +1033,10 @@
     }
 
     function renderMappingList() {
-      const seenSlotKeys = new Set();
-      const uniqueSlots = [];
+      const seenSlotKeys = new Set(), uniqueSlots = [];
       for (const entry of state.meshEntries) {
         const slotKey = `${entry.originalMaterial.uuid}_${entry.zone}`;
-        if (!seenSlotKeys.has(slotKey)) {
-          seenSlotKeys.add(slotKey);
-          uniqueSlots.push({ name: entry.name, materialUuid: entry.originalMaterial.uuid, zone: entry.zone });
-        }
+        if (!seenSlotKeys.has(slotKey)) { seenSlotKeys.add(slotKey); uniqueSlots.push({ name: entry.name, materialUuid: entry.originalMaterial.uuid, zone: entry.zone }); }
       }
       const list = document.getElementById('mappingList');
       list.innerHTML = '';
@@ -1095,15 +1069,12 @@
           entries.push({ mesh: obj, slotIndex: idx, name: label, originalMaterial: m, zone });
         });
       });
-
       state.meshEntries = entries;
-      renderMappingList();
-      applyMaterials();
+      renderMappingList(); applyMaterials();
     }
 
     const glbLoader = new GLTFLoader();
-
-    function extractBlenderLibraryFromGltf(gltf, sourceLabel) {
+    function extractBlenderLibraryFromGltf(gltf) {
       const map = new Map();
       gltf.scene.traverse((obj) => {
         if (!obj.isMesh) return;
@@ -1111,9 +1082,7 @@
         mats.forEach((mat, i) => {
           if (!mat || map.has(mat.uuid)) return;
           captureBaseMaterial(mat);
-          const name = mat.name || `Blender_Mat_${map.size + 1}_${i}`;
-          const col = colorToSrgbHex(mat.color, 1.0);
-          map.set(mat.uuid, { id: `bld_${mat.uuid.slice(0, 8)}`, name, color: col, material: mat });
+          map.set(mat.uuid, { id: `bld_${mat.uuid.slice(0, 8)}`, name: mat.name || `Blender_Mat_${map.size + 1}_${i}`, color: colorToSrgbHex(mat.color, 1.0), material: mat });
         });
       });
       state.blenderDecors = Array.from(map.values());
@@ -1124,7 +1093,6 @@
         const currentModel = catalog.models.find((m) => m.id === state.activeModelId);
         if (currentModel?.preset) applyModelPreset(currentModel.preset);
         else { renderSwatches(); applyMaterials(); }
-        document.getElementById('statusBar').textContent = `Бібліотека Blender (${sourceLabel}): завантажено декорів ${state.blenderDecors.length}`;
       }
     }
 
@@ -1132,8 +1100,7 @@
       try {
         const res = await fetch(DECORS_LIBRARY_URL, { cache: 'no-store' });
         if (!res.ok) return;
-        const buf = await res.arrayBuffer();
-        glbLoader.parse(buf, '', (gltf) => extractBlenderLibraryFromGltf(gltf, 'decors_library.glb'));
+        glbLoader.parse(await res.arrayBuffer(), '', (gltf) => extractBlenderLibraryFromGltf(gltf));
       } catch {}
     }
 
@@ -1147,7 +1114,6 @@
     }
 
     function loadGlbFromBuffer(buffer, displayName, modelId, preset = null) {
-      document.getElementById('statusBar').textContent = `Завантаження ${displayName}...`;
       glbLoader.parse(buffer, '', (gltf) => {
         modelRoot.clear(); modelRoot.add(gltf.scene);
         state.activeModelId = modelId || displayName;
@@ -1157,9 +1123,9 @@
         registerModelMaterials(modelRoot);
         if (preset) applyModelPreset(preset);
         renderModalCatalog();
-        setActiveViewButton('iso');
-        document.getElementById('statusBar').textContent = `Завантажено: ${displayName}`;
-      }, () => { document.getElementById('statusBar').textContent = `Помилка парсингу ${displayName}`; });
+        animateCameraTo('iso');
+        setStatusMessage(isAdminMode() ? 'Режим адміністратора активовано' : 'ЛКМ — обертання, ПКМ — панорама, коліщатко — масштаб', false);
+      }, () => {});
     }
 
     async function selectCatalogModel(item, closeModal = true) {
@@ -1178,7 +1144,7 @@
           const res = await fetch(item.url);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           loadGlbFromBuffer(await res.arrayBuffer(), item.name, item.id, item.preset);
-        } catch (err) { document.getElementById('statusBar').textContent = `Помилка завантаження ${item.name}: ${err.message}`; }
+        } catch {}
       }
     }
 
@@ -1191,20 +1157,12 @@
 
     function addSubfolder(parentFolder) {
       if (!isAdminMode()) return;
-      const raw = prompt(`Назва підпапки для «${parentFolder}»:`)?.trim();
-      if (!raw) return;
-      const clean = raw.replace(/[\\/]+/g, ' ').trim();
+      const clean = prompt(`Назва підпапки для «${parentFolder}»:`)?.trim().replace(/[\\/]+/g, ' ').trim();
       if (!clean) return;
       const fullPath = `${parentFolder}/${clean}`;
-      if (catalog.folders.includes(fullPath)) {
-        alert('Така підпапка вже існує');
-        return;
-      }
+      if (catalog.folders.includes(fullPath)) { alert('Така підпапка вже існує'); return; }
       catalog.folders = sortFoldersTree([...catalog.folders, fullPath]);
-      autoExpandAncestors(fullPath);
-      state.activeFolder = fullPath;
-      saveCatalogState();
-      renderModalCatalog();
+      autoExpandAncestors(fullPath); state.activeFolder = fullPath; saveCatalogState(); renderModalCatalog();
     }
 
     function renameFolder(oldName) {
@@ -1212,30 +1170,15 @@
       const oldBase = getFolderBaseName(oldName);
       const nextBase = prompt('Нова назва папки:', oldBase)?.trim().replace(/[\\/]+/g, ' ').trim();
       if (!nextBase || nextBase === oldBase) return;
-
       const parentPrefix = oldName.includes('/') ? oldName.slice(0, oldName.lastIndexOf('/') + 1) : '';
       const nextName = parentPrefix + nextBase;
-      if (catalog.folders.includes(nextName) || nextName === UNSORTED_FOLDER) {
-        alert('Папка з такою назвою вже існує');
-        return;
-      }
-
-      const replacePrefix = (p) => {
-        if (p === oldName) return nextName;
-        if (p && p.startsWith(oldName + '/')) return nextName + p.slice(oldName.length);
-        return p;
-      };
-
+      if (catalog.folders.includes(nextName) || nextName === UNSORTED_FOLDER) { alert('Папка з такою назвою вже існує'); return; }
+      const replacePrefix = (p) => (p === oldName ? nextName : (p && p.startsWith(oldName + '/') ? nextName + p.slice(oldName.length) : p));
       catalog.folders = sortFoldersTree(catalog.folders.map(replacePrefix));
       catalog.models.forEach((m) => { if (m.folder) m.folder = replacePrefix(m.folder); });
-      const nextExpanded = new Set();
-      state.expandedFolders.forEach((p) => nextExpanded.add(replacePrefix(p)));
-      state.expandedFolders = nextExpanded;
-      if (isFolderOrDescendant(state.activeFolder, oldName)) {
-        state.activeFolder = replacePrefix(state.activeFolder);
-      }
-      saveCatalogState();
-      renderModalCatalog();
+      const nextExpanded = new Set(); state.expandedFolders.forEach((p) => nextExpanded.add(replacePrefix(p))); state.expandedFolders = nextExpanded;
+      if (isFolderOrDescendant(state.activeFolder, oldName)) state.activeFolder = replacePrefix(state.activeFolder);
+      saveCatalogState(); renderModalCatalog();
     }
 
     function deleteFolder(folderName) {
@@ -1244,14 +1187,12 @@
       catalog.folders = catalog.folders.filter((f) => !isFolderOrDescendant(f, folderName));
       catalog.models.forEach((m) => { if (isFolderOrDescendant(m.folder, folderName)) m.folder = UNSORTED_FOLDER; });
       if (isFolderOrDescendant(state.activeFolder, folderName)) state.activeFolder = 'ALL';
-      saveCatalogState();
-      renderModalCatalog();
+      saveCatalogState(); renderModalCatalog();
     }
 
     function renderFoldersPane(admin) {
       const foldersPane = document.getElementById('foldersPane');
       foldersPane.innerHTML = '';
-
       const allBtn = document.createElement('button');
       allBtn.className = 'folder-btn' + (state.activeFolder === 'ALL' ? ' active' : '');
       allBtn.innerHTML = `<span>Усі моделі</span><span>${catalog.models.length}</span>`;
@@ -1259,82 +1200,43 @@
       foldersPane.appendChild(allBtn);
 
       const tree = buildFolderTree(catalog.folders);
-
       function renderNode(node, depth) {
         const childrenArr = Array.from(node.children.values());
         const hasChildren = childrenArr.length > 0;
         const isExpanded = state.expandedFolders.has(node.path);
         const directCount = catalog.models.filter((m) => m.folder === node.path).length;
-
         const row = document.createElement('div');
         row.className = 'folder-row' + (state.activeFolder === node.path ? ' active' : '');
         row.style.marginLeft = `${depth * 14}px`;
-
         const head = document.createElement('div');
-        head.style.display = 'flex';
-        head.style.alignItems = 'center';
-        head.style.gap = '2px';
-
+        head.style.display = 'flex'; head.style.alignItems = 'center'; head.style.gap = '2px';
         const twist = document.createElement('button');
-        twist.type = 'button';
-        twist.className = 'btn sm';
-        twist.style.padding = '2px 5px';
-        twist.style.minWidth = '22px';
+        twist.type = 'button'; twist.className = 'btn sm';
+        twist.style.padding = '2px 5px'; twist.style.minWidth = '22px';
         twist.style.visibility = hasChildren ? 'visible' : 'hidden';
         twist.textContent = isExpanded ? '▾' : '▸';
-        twist.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (state.expandedFolders.has(node.path)) state.expandedFolders.delete(node.path);
-          else state.expandedFolders.add(node.path);
-          renderFoldersPane(admin);
-        });
+        twist.addEventListener('click', (e) => { e.stopPropagation(); if (state.expandedFolders.has(node.path)) state.expandedFolders.delete(node.path); else state.expandedFolders.add(node.path); renderFoldersPane(admin); });
         head.appendChild(twist);
-
         const btn = document.createElement('button');
         btn.className = 'folder-btn';
         btn.innerHTML = `<span>📁 ${node.name}</span><span>${directCount}</span>`;
         btn.title = node.path;
-        btn.addEventListener('click', () => {
-          if (hasChildren) state.expandedFolders.add(node.path);
-          state.activeFolder = node.path;
-          renderModalCatalog();
-        });
-        head.appendChild(btn);
-        row.appendChild(head);
+        btn.addEventListener('click', () => { if (hasChildren) state.expandedFolders.add(node.path); state.activeFolder = node.path; renderModalCatalog(); });
+        head.appendChild(btn); row.appendChild(head);
 
         if (admin) {
-          const tools = document.createElement('div');
-          tools.className = 'folder-tools admin-only';
-
-          const subBtn = document.createElement('button');
-          subBtn.className = 'btn sm';
-          subBtn.title = 'Додати підпапку';
-          subBtn.textContent = '+ підпапка';
+          const tools = document.createElement('div'); tools.className = 'folder-tools admin-only';
+          const subBtn = document.createElement('button'); subBtn.className = 'btn sm'; subBtn.textContent = '+ підпапка';
           subBtn.addEventListener('click', (e) => { e.stopPropagation(); addSubfolder(node.path); });
-
-          const renBtn = document.createElement('button');
-          renBtn.className = 'btn sm';
-          renBtn.title = 'Перейменувати';
-          renBtn.textContent = '✎';
+          const renBtn = document.createElement('button'); renBtn.className = 'btn sm'; renBtn.textContent = '✎';
           renBtn.addEventListener('click', (e) => { e.stopPropagation(); renameFolder(node.path); });
-
-          const delBtn = document.createElement('button');
-          delBtn.className = 'btn sm danger';
-          delBtn.title = 'Видалити';
-          delBtn.textContent = '×';
+          const delBtn = document.createElement('button'); delBtn.className = 'btn sm danger'; delBtn.textContent = '×';
           delBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteFolder(node.path); });
-
-          tools.append(subBtn, renBtn, delBtn);
-          row.appendChild(tools);
+          tools.append(subBtn, renBtn, delBtn); row.appendChild(tools);
         }
-
         foldersPane.appendChild(row);
-
-        if (hasChildren && isExpanded) {
-          childrenArr.forEach((child) => renderNode(child, depth + 1));
-        }
+        if (hasChildren && isExpanded) childrenArr.forEach((child) => renderNode(child, depth + 1));
       }
-
       tree.children.forEach((node) => renderNode(node, 0));
 
       const unsortedCount = catalog.models.filter((m) => !m.folder || !catalog.folders.includes(m.folder)).length;
@@ -1352,19 +1254,12 @@
       const modelsPane = document.getElementById('modelsPane');
       const q = (document.getElementById('modalSearchInput').value || '').trim().toLowerCase();
       const sort = document.getElementById('modalSortSelect').value;
-
-      if (state.activeFolder !== 'ALL' && state.activeFolder !== UNSORTED_FOLDER && !catalog.folders.includes(state.activeFolder)) {
-        state.activeFolder = 'ALL';
-      }
-
+      if (state.activeFolder !== 'ALL' && state.activeFolder !== UNSORTED_FOLDER && !catalog.folders.includes(state.activeFolder)) state.activeFolder = 'ALL';
       renderFoldersPane(admin);
 
       let list = catalog.models.filter((m) => {
         const folderName = (m.folder && catalog.folders.includes(m.folder)) ? m.folder : UNSORTED_FOLDER;
-        if (q) {
-          const hay = `${m.name || ''} ${folderName} ${m.id || ''} ${m.url || ''}`.toLowerCase();
-          return hay.includes(q);
-        }
+        if (q) return `${m.name || ''} ${folderName} ${m.id || ''} ${m.url || ''}`.toLowerCase().includes(q);
         return state.activeFolder === 'ALL' || folderName === state.activeFolder;
       });
       if (sort === 'name-asc') list.sort((a, b) => a.name.localeCompare(b.name, 'uk'));
@@ -1373,68 +1268,37 @@
       if (sort === 'newest') list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
       modelsPane.innerHTML = '';
-      if (!list.length) {
-        modelsPane.innerHTML = q
-          ? '<div class="summary">За цим запитом моделей не знайдено.</div>'
-          : '<div class="summary">У цій папці поки немає моделей.</div>';
-      }
+      if (!list.length) modelsPane.innerHTML = q ? '<div class="summary">За цим запитом моделей не знайдено.</div>' : '<div class="summary">У цій папці поки немає моделей.</div>';
       list.forEach((item) => {
         const folderLabel = (item.folder && catalog.folders.includes(item.folder)) ? item.folder : UNSORTED_FOLDER;
         const row = document.createElement('div');
         row.className = 'model-tile' + (item.id === state.activeModelId ? ' active' : '');
-
         const nameEl = document.createElement('div');
         nameEl.className = 'model-tile-name';
         nameEl.title = `${item.name} (${folderLabel})`;
-        nameEl.innerHTML = q
-          ? `${item.name} <span style="color:var(--muted);font-weight:400;font-size:11px;">(${folderLabel})</span>`
-          : item.name;
+        nameEl.innerHTML = q ? `${item.name} <span style="color:var(--muted);font-weight:400;font-size:11px;">(${folderLabel})</span>` : item.name;
         row.appendChild(nameEl);
 
-        const actions = document.createElement('div');
-        actions.className = 'model-tile-actions';
-
+        const actions = document.createElement('div'); actions.className = 'model-tile-actions';
         if (admin) {
           const folderSel = document.createElement('select');
-          const options = [...catalog.folders, UNSORTED_FOLDER];
-          options.forEach((f) => {
-            const opt = document.createElement('option');
-            opt.value = f;
-            opt.textContent = f;
+          [...catalog.folders, UNSORTED_FOLDER].forEach((f) => {
+            const opt = document.createElement('option'); opt.value = f; opt.textContent = f;
             if (folderLabel === f) opt.selected = true;
             folderSel.appendChild(opt);
           });
-          folderSel.addEventListener('change', () => {
-            item.folder = folderSel.value;
-            autoExpandAncestors(item.folder);
-            saveCatalogState();
-            renderModalCatalog();
-          });
+          folderSel.addEventListener('change', () => { item.folder = folderSel.value; autoExpandAncestors(item.folder); saveCatalogState(); renderModalCatalog(); });
           actions.appendChild(folderSel);
         }
-
-        const openBtn = document.createElement('button');
-        openBtn.className = 'btn sm primary';
-        openBtn.textContent = 'Відкрити';
+        const openBtn = document.createElement('button'); openBtn.className = 'btn sm primary'; openBtn.textContent = 'Відкрити';
         openBtn.addEventListener('click', () => selectCatalogModel(item, true));
         actions.appendChild(openBtn);
-
         if (admin) {
-          const delBtn = document.createElement('button');
-          delBtn.className = 'btn sm danger';
-          delBtn.textContent = '×';
-          delBtn.title = 'Видалити';
-          delBtn.addEventListener('click', () => {
-            catalog.models = catalog.models.filter((m) => m.id !== item.id);
-            sessionBuffers.delete(item.id);
-            saveCatalogState();
-            renderModalCatalog();
-          });
+          const delBtn = document.createElement('button'); delBtn.className = 'btn sm danger'; delBtn.textContent = '×';
+          delBtn.addEventListener('click', () => { catalog.models = catalog.models.filter((m) => m.id !== item.id); sessionBuffers.delete(item.id); saveCatalogState(); renderModalCatalog(); });
           actions.appendChild(delBtn);
         }
-
-        row.appendChild(actions);
-        modelsPane.appendChild(row);
+        row.appendChild(actions); modelsPane.appendChild(row);
       });
       document.getElementById('catalogCountLabel').textContent = `Показано: ${list.length} з ${catalog.models.length}`;
     }
@@ -1442,37 +1306,21 @@
     function renderSwatches() {
       const wrap = document.getElementById('swatches'); wrap.innerHTML = '';
       const isHardware = state.activeZone === 'hardware';
-      const items = [...(isHardware ? HARDWARE_PRESETS : state.blenderDecors)].sort((a, b) =>
-        getDecorDisplayName(a).localeCompare(getDecorDisplayName(b), 'uk', { sensitivity: 'base' })
-      );
+      const items = [...(isHardware ? HARDWARE_PRESETS : state.blenderDecors)].sort((a, b) => getDecorDisplayName(a).localeCompare(getDecorDisplayName(b), 'uk', { sensitivity: 'base' }));
       const activeSel = state.selections[state.activeZone];
-
-      if (!items.length) {
-        wrap.innerHTML = '<div class="summary" style="grid-column:1/-1;">Декори ще не завантажені.</div>';
-        return;
-      }
-
+      if (!items.length) { wrap.innerHTML = '<div class="summary" style="grid-column:1/-1;">Декори ще не завантажені.</div>'; return; }
       items.forEach((d) => {
         const isActive = activeSel && activeSel.id === d.id;
         const displayName = getDecorDisplayName(d);
         const btn = document.createElement('button');
-        btn.className = 'swatch' + (isActive ? ' active' : '');
-        btn.title = displayName;
-        const chip = document.createElement('span');
-        chip.className = 'swatch-chip';
-        applyChipPreview(chip, d);
-        const text = document.createElement('span');
-        text.innerHTML = `<strong>${displayName}</strong>`;
+        btn.className = 'swatch' + (isActive ? ' active' : ''); btn.title = displayName;
+        const chip = document.createElement('span'); chip.className = 'swatch-chip'; applyChipPreview(chip, d);
+        const text = document.createElement('span'); text.innerHTML = `<strong>${displayName}</strong>`;
         btn.append(chip, text);
         btn.addEventListener('click', () => {
-          if (state.linkBodyZones && (state.activeZone === 'fasad' || state.activeZone === 'korpus')) {
-            state.selections.fasad = d;
-            state.selections.korpus = d;
-          } else {
-            state.selections[state.activeZone] = d;
-          }
-          renderSwatches();
-          applyMaterials();
+          if (state.linkBodyZones && (state.activeZone === 'fasad' || state.activeZone === 'korpus')) { state.selections.fasad = d; state.selections.korpus = d; }
+          else state.selections[state.activeZone] = d;
+          renderSwatches(); applyMaterials();
         });
         wrap.appendChild(btn);
       });
@@ -1483,36 +1331,26 @@
       const k = state.selections.korpus ? getDecorDisplayName(state.selections.korpus) : 'Рідний матеріал';
       const h = state.selections.hardware ? getDecorDisplayName(state.selections.hardware) : 'Рідний матеріал';
       const sameBody = state.linkBodyZones && state.selections.fasad?.id === state.selections.korpus?.id;
-      const bodyLine = sameBody ? `Фасади + Корпус: ${f}` : `Фасади: ${f}<br>Корпус: ${k}`;
-      document.getElementById('summaryBox').innerHTML = `<strong>Обрана конфігурація:</strong><br>${bodyLine}<br>Фурнітура: ${h}`;
+      document.getElementById('summaryBox').innerHTML = `<strong>Обрана конфігурація:</strong><br>${sameBody ? `Фасади + Корпус: ${f}` : `Фасади: ${f}<br>Корпус: ${k}`}<br>Фурнітура: ${h}`;
     }
 
     document.getElementById('linkBodyZonesCheckbox').addEventListener('change', (e) => {
       state.linkBodyZones = e.target.checked;
       if (state.linkBodyZones) {
         const source = state.selections[state.activeZone === 'korpus' ? 'korpus' : 'fasad'] || state.selections.fasad || state.selections.korpus;
-        if (source) {
-          state.selections.fasad = source;
-          state.selections.korpus = source;
-        }
+        if (source) { state.selections.fasad = source; state.selections.korpus = source; }
       }
-      syncZoneTabsUI();
-      renderSwatches();
-      applyMaterials();
+      syncZoneTabsUI(); renderSwatches(); applyMaterials();
     });
 
     function mutateActiveDecorCfg(fn) {
-      const sel = state.selections[state.activeZone];
-      if (!sel) return;
-      const cfg = getDecorCfg(sel.name);
-      fn(cfg); saveDecorConfigs(); renderSwatches(); applyMaterials();
+      const sel = state.selections[state.activeZone]; if (!sel) return;
+      const cfg = getDecorCfg(sel.name); fn(cfg); saveDecorConfigs(); renderSwatches(); applyMaterials();
     }
 
     document.getElementById('dNameInput').addEventListener('input', (e) => {
-      const sel = state.selections[state.activeZone];
-      if (!sel) return;
-      getDecorCfg(sel.name).label = e.target.value;
-      saveDecorConfigs();
+      const sel = state.selections[state.activeZone]; if (!sel) return;
+      getDecorCfg(sel.name).label = e.target.value; saveDecorConfigs();
       document.getElementById('activeDecorLabel').textContent = getDecorDisplayName(sel);
       renderSwatches(); updateSummary();
     });
@@ -1537,7 +1375,7 @@
 
     document.getElementById('libInput').addEventListener('change', async (e) => {
       const file = e.target.files?.[0]; if (!file) return;
-      glbLoader.parse(await file.arrayBuffer(), '', (gltf) => extractBlenderLibraryFromGltf(gltf, file.name));
+      glbLoader.parse(await file.arrayBuffer(), '', (gltf) => extractBlenderLibraryFromGltf(gltf));
       e.target.value = '';
     });
     document.getElementById('openCatalogBtn').addEventListener('click', () => toggleCatalogModal(true));
@@ -1557,9 +1395,7 @@
       const preset = buildCurrentPreset();
       const existing = catalog.models.find((m) => m.id === state.activeModelId || m.name === name);
       if (existing) {
-        existing.name = name;
-        existing.folder = folder;
-        existing.preset = preset;
+        existing.name = name; existing.folder = folder; existing.preset = preset;
         if (state.lastUploadedBuffer) sessionBuffers.set(existing.id, state.lastUploadedBuffer);
         state.activeModelId = existing.id;
       } else {
@@ -1568,10 +1404,7 @@
         catalog.models.push({ id, name, folder, type: 'glb', url: `./models/${name}.glb`, createdAt: Date.now(), preset });
         state.activeModelId = id;
       }
-      autoExpandAncestors(folder);
-      saveCatalogState();
-      renderModalCatalog();
-      document.getElementById('statusBar').textContent = `Збережено модель і пресет: ${name} (${folder})`;
+      autoExpandAncestors(folder); saveCatalogState(); renderModalCatalog();
     });
     document.getElementById('downloadCatalogBtn').addEventListener('click', () => {
       const a = document.createElement('a');
@@ -1590,42 +1423,22 @@
     });
     document.getElementById('resetStorageBtn').addEventListener('click', () => {
       localStorage.removeItem(STORAGE_KEY);
-      catalog.folders = [...DEFAULT_FOLDERS];
-      catalog.models = [...DEFAULT_MODELS];
-      state.activeFolder = 'ALL';
-      state.expandedFolders.clear();
-      renderModalCatalog();
+      catalog.folders = [...DEFAULT_FOLDERS]; catalog.models = [...DEFAULT_MODELS];
+      state.activeFolder = 'ALL'; state.expandedFolders.clear(); renderModalCatalog();
     });
     const searchInput = document.getElementById('modalSearchInput');
     searchInput.addEventListener('input', renderModalCatalog);
-    searchInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && searchInput.value) {
-        searchInput.value = '';
-        renderModalCatalog();
-      }
-    });
+    searchInput.addEventListener('keydown', (e) => { if (e.key === 'Escape' && searchInput.value) { searchInput.value = ''; renderModalCatalog(); } });
     document.getElementById('modalSortSelect').addEventListener('input', renderModalCatalog);
-    document.querySelectorAll('.zone-tab').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        state.activeZone = tab.dataset.zone;
-        syncZoneTabsUI();
-        renderSwatches();
-        syncDecorSettingsUI();
-      });
-    });
+    document.querySelectorAll('.zone-tab').forEach((tab) => tab.addEventListener('click', () => { state.activeZone = tab.dataset.zone; syncZoneTabsUI(); renderSwatches(); syncDecorSettingsUI(); }));
     document.getElementById('glbInput').addEventListener('change', async (e) => {
       const file = e.target.files?.[0]; if (!file) return;
-      const buf = await file.arrayBuffer();
-      const cleanName = file.name.replace(/\.(glb|gltf)$/i, '');
+      const buf = await file.arrayBuffer(); const cleanName = file.name.replace(/\.(glb|gltf)$/i, '');
       state.lastUploadedBuffer = buf; state.lastUploadedName = cleanName;
-      loadGlbFromBuffer(buf, cleanName, `upload-${Date.now()}`);
-      e.target.value = '';
+      loadGlbFromBuffer(buf, cleanName, `upload-${Date.now()}`); e.target.value = '';
     });
     document.getElementById('shotBtn').addEventListener('click', () => {
-      if (!modelRoot.children.length) {
-        document.getElementById('statusBar').textContent = 'Спочатку оберіть модель для знімка';
-        return;
-      }
+      if (!modelRoot.children.length) return;
       renderer.render(scene, camera);
       const a = document.createElement('a'); a.href = canvas.toDataURL('image/png');
       a.download = `${(document.getElementById('modelNameInput').value.trim() || 'model')}.png`; a.click();
@@ -1641,47 +1454,48 @@
     });
 
     document.getElementById('modelNameInput').addEventListener('input', updateSummary);
-
     [['envRange', 'envIntensity', 'envVal', 1], ['expRange', 'exposure', 'expVal', 2]].forEach(([id, key, labelId, dec]) => {
       document.getElementById(id).addEventListener('input', (e) => { state[key] = parseFloat(e.target.value); document.getElementById(labelId).textContent = state[key].toFixed(dec); applyMaterials(); });
     });
 
-    window.addEventListener('resize', () => {
+    const sidebarEl = document.getElementById('sidebar');
+    const sidebarBackdropEl = document.getElementById('sidebarBackdrop');
+    const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
+    const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+    function setSidebarOpen(open) {
+      sidebarEl.classList.toggle('open', open);
+      sidebarBackdropEl.classList.toggle('open', open);
+      toggleSidebarBtn.setAttribute('aria-expanded', String(open));
+    }
+    toggleSidebarBtn.addEventListener('click', () => setSidebarOpen(!sidebarEl.classList.contains('open')));
+    closeSidebarBtn.addEventListener('click', () => setSidebarOpen(false));
+    sidebarBackdropEl.addEventListener('click', () => setSidebarOpen(false));
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sidebarEl.classList.contains('open')) setSidebarOpen(false); });
+
+    function handleViewportResize() {
       const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
       camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h, false);
-    });
+      if (window.innerWidth > 900) setSidebarOpen(false);
+      if (document.getElementById('catalogModal').classList.contains('open')) renderModalCatalog();
+    }
+    window.addEventListener('resize', handleViewportResize);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', handleViewportResize);
 
-    syncZoneTabsUI();
-    renderSwatches();
-    updateSummary();
-    tryLoadBlenderLibrary();
-
+    syncZoneTabsUI(); renderSwatches(); updateSummary(); tryLoadBlenderLibrary();
     (async () => {
       try {
-        const [catRes, cfgRes] = await Promise.all([
-          fetch('./catalog.json', { cache: 'no-store' }),
-          fetch('./decors_settings.json', { cache: 'no-store' })
-        ]);
+        const [catRes, cfgRes] = await Promise.all([fetch('./catalog.json', { cache: 'no-store' }), fetch('./decors_settings.json', { cache: 'no-store' })]);
         if (cfgRes.ok) {
           const cfgData = await cfgRes.json();
-          if (cfgData && typeof cfgData === 'object') {
-            decorConfigs = { ...cfgData, ...decorConfigs };
-            saveDecorConfigs();
-          }
+          if (cfgData && typeof cfgData === 'object') { decorConfigs = { ...cfgData, ...decorConfigs }; saveDecorConfigs(); }
         }
         if (catRes.ok) {
           const data = await catRes.json();
           if (Array.isArray(data.folders)) catalog.folders = sortFoldersTree([...data.folders]);
-          if (Array.isArray(data.models)) {
-            catalog.models = data.models
-              .filter((m) => m?.id && m?.name)
-              .map((m) => ({ type: 'glb', folder: catalog.folders[0] || UNSORTED_FOLDER, createdAt: Date.now(), ...m }));
-          }
-          saveCatalogState();
-          renderModalCatalog();
+          if (Array.isArray(data.models)) catalog.models = data.models.filter((m) => m?.id && m?.name).map((m) => ({ type: 'glb', folder: catalog.folders[0] || UNSORTED_FOLDER, createdAt: Date.now(), ...m }));
+          saveCatalogState(); renderModalCatalog();
         }
-        renderSwatches();
-        applyMaterials();
+        renderSwatches(); applyMaterials();
       } catch {}
     })();
 
@@ -1696,8 +1510,7 @@
         controls.target.lerpVectors(cameraAnim.startTarget, cameraAnim.endTarget, t);
         if (cameraAnim.progress >= 1) cameraAnim.active = false;
       }
-      controls.update();
-      renderer.render(scene, camera);
+      controls.update(); renderer.render(scene, camera);
     })();
   </script>
 </body>
