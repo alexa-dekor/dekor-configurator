@@ -908,8 +908,25 @@
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
+    controls.minDistance = 0.65;
+    controls.maxDistance = 6.5;
     controls.target.set(0, 0.36, 0);
     canvas.style.touchAction = 'none';
+
+    function updateCameraDistanceLimits() {
+      const box = new THREE.Box3().setFromObject(modelRoot);
+      if (box.isEmpty()) {
+        controls.minDistance = 0.65;
+        controls.maxDistance = 6.5;
+        return;
+      }
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const maxDim = Math.max(size.x, size.y, size.z, 0.4);
+      const sphereRadius = size.length() * 0.5;
+      controls.minDistance = Math.max(0.55, maxDim * 0.95, sphereRadius * 0.68);
+      controls.maxDistance = Math.max(3.5, maxDim * 5.2, sphereRadius * 3.8);
+    }
 
     const cameraAnim = {
       active: false,
@@ -1336,7 +1353,9 @@ ${gapSnippet}`;
       root.scale.setScalar(fitFactor / (Math.max(size.x, size.y, size.z) || 1)); root.updateMatrixWorld(true);
       const box2 = new THREE.Box3().setFromObject(root); const center2 = new THREE.Vector3(); box2.getCenter(center2);
       root.position.set(-center2.x, -box2.min.y, -center2.z);
-      controls.target.set(0, (box2.max.y - box2.min.y) * 0.5, 0); controls.update();
+      controls.target.set(0, (box2.max.y - box2.min.y) * 0.5, 0);
+      updateCameraDistanceLimits();
+      controls.update();
     }
 
     function loadGlbFromBuffer(buffer, displayName, modelId, preset = null) {
