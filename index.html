@@ -51,37 +51,6 @@
       pointer-events: none;
     }
     .topbar > * { pointer-events: auto; }
-    .view-bar {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid var(--border);
-      padding: 3px;
-      border-radius: 9px;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-    }
-    .view-btn {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid transparent;
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .view-btn:hover {
-      background: var(--panel-2);
-      border-color: var(--border);
-    }
-    .view-btn.active {
-      background: rgba(207, 133, 56, 0.16);
-      border-color: var(--accent);
-      color: #8f5318;
-    }
     .badge {
       background: rgba(255, 255, 255, 0.9);
       border: 1px solid var(--border);
@@ -117,6 +86,12 @@
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
     }
     .btn:hover, label.btn:hover { border-color: var(--accent); }
+    .btn.active {
+      background: rgba(207, 133, 56, 0.16);
+      border-color: var(--accent);
+      color: #8f5318;
+      font-weight: 600;
+    }
     .btn.primary {
       background: var(--accent);
       color: #ffffff;
@@ -532,7 +507,7 @@
           Модель: <strong id="modelTitle">Не обрано</strong>
         </div>
         <button id="openCatalogBtn" class="btn primary">Каталог моделей</button>
-
+        <button id="mirrorXBtn" class="btn" type="button" aria-pressed="false">Віддзеркалити</button>
 
         <span class="admin-pill admin-only">Адмін-режим</span>
         <label class="btn admin-only">
@@ -648,12 +623,6 @@
       </div>
       <div class="modal-toolbar">
         <input id="modalSearchInput" type="text" placeholder="Пошук за назвою або артикулом..." style="max-width:260px;" />
-        <select id="modalSortSelect" style="max-width:190px;">
-          <option value="name-asc">Сортування: А → Я</option>
-          <option value="name-desc">Сортування: Я → А</option>
-          <option value="folder-asc">Сортування: за папками</option>
-          <option value="newest">Сортування: нові зверху</option>
-        </select>
         <input id="newFolderInput" class="admin-only" type="text" placeholder="Назва нової папки..." style="max-width:210px;" />
         <button id="addFolderBtn" class="btn sm admin-only">+ Папка</button>
         <button id="addCurrentToCatalogBtn" class="btn sm primary admin-only">+ Зберегти модель і пресет</button>
@@ -737,8 +706,8 @@
     function setStatusMessage(text, isEmptyPrompt = false) {
       const el = document.getElementById('statusBar');
       if (!el) return;
-      el.textContent = '';
-      el.classList.remove('empty-prompt');
+      el.textContent = text || '';
+      el.classList.toggle('empty-prompt', Boolean(isEmptyPrompt));
     }
 
     function isMobileViewport() {
@@ -747,50 +716,6 @@
     function isAdminMode() {
       return !isMobileViewport() && document.body.classList.contains('is-admin');
     }
-    function setAdminMode(enabled) {
-      document.body.classList.toggle('is-admin', enabled);
-      try { sessionStorage.setItem(ADMIN_STORAGE_KEY, enabled ? '1' : '0'); } catch {}
-      renderModalCatalog();
-      if (enabled) {
-        setStatusMessage('Режим адміністратора активовано', false);
-      } else if (!modelRoot.children.length) {
-        setStatusMessage('Оберіть модель у каталозі', true);
-      } else {
-        setStatusMessage('ЛКМ — обертання, ПКМ — панорама, коліщатко — масштаб', false);
-      }
-    }
-    function promptAdminLogin() {
-      if (isAdminMode()) return;
-      const pin = prompt('Введіть PIN-код адміністратора:');
-      if (pin === null) return;
-      if (pin === ADMIN_PIN) setAdminMode(true);
-      else alert('Невірний PIN-код');
-    }
-
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('admin') === '1' || sessionStorage.getItem(ADMIN_STORAGE_KEY) === '1') {
-      document.body.classList.add('is-admin');
-    }
-
-    let badgeClicks = 0, badgeTimer = null;
-    document.getElementById('modelBadge').addEventListener('click', () => {
-      if (isMobileViewport()) return;
-      badgeClicks += 1;
-      clearTimeout(badgeTimer);
-      badgeTimer = setTimeout(() => { badgeClicks = 0; }, 600);
-      if (badgeClicks >= 3) { badgeClicks = 0; promptAdminLogin(); }
-    });
-    window.addEventListener('keydown', (e) => {
-      if (e.ctrlKey && e.shiftKey && ['A', 'a', 'Ф', 'ф'].includes(e.key)) {
-        e.preventDefault();
-        if (!isMobileViewport()) promptAdminLogin();
-        return;
-      }
-      const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-
-    });
-    document.getElementById('exitAdminBtn').addEventListener('click', () => setAdminMode(false));
 
     function loadJsonStorage(key, fallback) {
       try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
@@ -861,10 +786,7 @@
     }
 
     function applyChipPreview(chipEl, item) {
-      const cfg = getDecorCfg(item.name);
-      const tint = cfg.tint ?? 1.0;
       const mat = item.material;
-
       const fallbackColor = mat && mat.color
         ? colorToSrgbHex(mat.color, 1.0)
         : (item.color || '#c4bfb6');
@@ -913,6 +835,67 @@
     controls.target.set(0, 0.36, 0);
     canvas.style.touchAction = 'none';
 
+    const modelRoot = new THREE.Group();
+    scene.add(modelRoot);
+
+    const state = {
+      activeModelId: '',
+      activeFolder: 'ALL',
+      expandedFolders: new Set(),
+      activeZone: 'korpus',
+      linkBodyZones: false,
+      mirrorX: false,
+      appliedMirrorX: false,
+      blenderDecors: [],
+      selections: { fasad: null, korpus: null, hardware: null },
+      envIntensity: 0.7,
+      exposure: 1.0,
+      meshEntries: [],
+      lastUploadedBuffer: null,
+      lastUploadedName: ''
+    };
+
+    function setAdminMode(enabled) {
+      document.body.classList.toggle('is-admin', enabled);
+      try { sessionStorage.setItem(ADMIN_STORAGE_KEY, enabled ? '1' : '0'); } catch {}
+      renderModalCatalog();
+      if (enabled) {
+        setStatusMessage('Режим адміністратора активовано', false);
+      } else if (!modelRoot.children.length) {
+        setStatusMessage('Оберіть модель у каталозі', true);
+      } else {
+        setStatusMessage('ЛКМ — обертання, ПКМ — панорама, коліщатко — масштаб', false);
+      }
+    }
+    function promptAdminLogin() {
+      if (isAdminMode()) return;
+      const pin = prompt('Введіть PIN-код адміністратора:');
+      if (pin === null) return;
+      if (pin === ADMIN_PIN) setAdminMode(true);
+      else alert('Невірний PIN-код');
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('admin') === '1' || sessionStorage.getItem(ADMIN_STORAGE_KEY) === '1') {
+      document.body.classList.add('is-admin');
+    }
+
+    let badgeClicks = 0, badgeTimer = null;
+    document.getElementById('modelBadge').addEventListener('click', () => {
+      if (isMobileViewport()) return;
+      badgeClicks += 1;
+      clearTimeout(badgeTimer);
+      badgeTimer = setTimeout(() => { badgeClicks = 0; }, 600);
+      if (badgeClicks >= 3) { badgeClicks = 0; promptAdminLogin(); }
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && ['A', 'a', 'Ф', 'ф'].includes(e.key)) {
+        e.preventDefault();
+        if (!isMobileViewport()) promptAdminLogin();
+      }
+    });
+    document.getElementById('exitAdminBtn').addEventListener('click', () => setAdminMode(false));
+
     function updateCameraDistanceLimits() {
       const box = new THREE.Box3().setFromObject(modelRoot);
       if (box.isEmpty()) {
@@ -939,8 +922,6 @@
       lastTime: 0
     };
 
-    function setActiveViewButton() {}
-
     function getModelFrameMetrics() {
       const box = new THREE.Box3().setFromObject(modelRoot);
       if (box.isEmpty()) {
@@ -963,24 +944,11 @@
       const limitingHalfFov = Math.max(0.25, Math.min(fv, fh) * 0.5);
 
       const mobileScale = isMobileViewport() ? 1.48 : 1.0;
-      let padding = 1.55 * mobileScale;
-      const dir = new THREE.Vector3();
-
-      if (viewName === 'front') {
-        dir.set(0, 0.14, 1).normalize();
-        padding = 1.5 * mobileScale;
-      } else if (viewName === 'side') {
-        dir.set(1, 0.16, 0).normalize();
-        padding = 1.5 * mobileScale;
-      } else if (viewName === 'top') {
-        dir.set(0.001, 1, 0.14).normalize();
-        padding = 1.75 * mobileScale;
-      } else if (viewName === 'reset') {
-        dir.set(0.78, 0.54, 0.90).normalize();
-        padding = 1.65 * mobileScale;
-      } else {
-        dir.set(0.76, 0.52, 0.88).normalize();
-      }
+      let padding = 1.65 * mobileScale;
+      const dir = new THREE.Vector3(0.78, 0.54, 0.90).normalize();
+      if (viewName === 'front') dir.set(0, 0.14, 1).normalize();
+      if (viewName === 'side') dir.set(1, 0.16, 0).normalize();
+      if (viewName === 'top') dir.set(0.001, 1, 0.14).normalize();
 
       let dist = (radius / Math.sin(limitingHalfFov)) * 0.62 * padding;
       if (!box.isEmpty()) {
@@ -997,12 +965,10 @@
       cameraAnim.progress = 0;
       cameraAnim.lastTime = performance.now();
       cameraAnim.active = true;
-      setActiveViewButton(viewName === 'reset' ? 'iso' : viewName);
     }
 
     controls.addEventListener('start', () => {
       cameraAnim.active = false;
-      setActiveViewButton(null);
     });
 
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -1084,7 +1050,11 @@ ${gapSnippet}`;
     function captureBaseMaterial(mat) {
       if (!mat || baseMaterialSnapshot.has(mat)) return;
       patchMaterialAutoGap(mat);
-      baseMaterialSnapshot.set(mat, { color: mat.color ? mat.color.clone() : null, roughness: 'roughness' in mat ? mat.roughness : 0.68 });
+      baseMaterialSnapshot.set(mat, {
+        color: mat.color ? mat.color.clone() : null,
+        roughness: 'roughness' in mat ? mat.roughness : 0.68,
+        side: mat.side
+      });
     }
 
     const HARDWARE_PRESETS = [
@@ -1092,24 +1062,103 @@ ${gapSnippet}`;
       { id: 'hw-black', name: 'Чорний', color: '#23272e', material: new THREE.MeshStandardMaterial({ name: 'HW_Black', color: '#23272e', metalness: 0.55, roughness: 0.42 }) }
     ];
     HARDWARE_PRESETS.forEach((p) => captureBaseMaterial(p.material));
+    state.selections.hardware = HARDWARE_PRESETS[0];
 
-    const modelRoot = new THREE.Group();
-    scene.add(modelRoot);
+    function syncMirrorButtonUI() {
+      const btn = document.getElementById('mirrorXBtn');
+      if (!btn) return;
+      btn.classList.toggle('active', state.mirrorX);
+      btn.setAttribute('aria-pressed', String(state.mirrorX));
+    }
 
-    const state = {
-      activeModelId: '',
-      activeFolder: 'ALL',
-      expandedFolders: new Set(),
-      activeZone: 'korpus',
-      linkBodyZones: false,
-      blenderDecors: [],
-      selections: { fasad: null, korpus: null, hardware: HARDWARE_PRESETS[0] },
-      envIntensity: 0.7,
-      exposure: 1.0,
-      meshEntries: [],
-      lastUploadedBuffer: null,
-      lastUploadedName: ''
-    };
+    function mirrorGeometryX(geometry, centerX) {
+      const pos = geometry.attributes.position;
+      if (!pos) return;
+
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        pos.setX(i, 2 * centerX - x);
+      }
+      pos.needsUpdate = true;
+
+      const norm = geometry.attributes.normal;
+      if (norm) {
+        for (let i = 0; i < norm.count; i++) {
+          norm.setX(i, -norm.getX(i));
+        }
+        norm.needsUpdate = true;
+      }
+
+      const index = geometry.index;
+      if (index) {
+        const arr = index.array;
+        for (let i = 0; i < arr.length; i += 3) {
+          const tmp = arr[i + 1];
+          arr[i + 1] = arr[i + 2];
+          arr[i + 2] = tmp;
+        }
+        index.needsUpdate = true;
+      } else {
+        const attrs = Object.values(geometry.attributes);
+        for (const attr of attrs) {
+          const itemSize = attr.itemSize;
+          const arr = attr.array;
+          for (let i = 0; i < attr.count; i += 3) {
+            const i1 = (i + 1) * itemSize;
+            const i2 = (i + 2) * itemSize;
+            for (let k = 0; k < itemSize; k++) {
+              const tmp = arr[i1 + k];
+              arr[i1 + k] = arr[i2 + k];
+              arr[i2 + k] = tmp;
+            }
+          }
+          attr.needsUpdate = true;
+        }
+      }
+
+      geometry.computeBoundingBox();
+      geometry.computeBoundingSphere();
+    }
+
+    function applyMirrorTransform() {
+      if (!modelRoot.children.length) {
+        state.appliedMirrorX = state.mirrorX;
+        syncMirrorButtonUI();
+        return;
+      }
+
+      if (state.appliedMirrorX === state.mirrorX) {
+        syncMirrorButtonUI();
+        return;
+      }
+
+      modelRoot.updateMatrixWorld(true);
+      const worldBox = new THREE.Box3().setFromObject(modelRoot);
+      const worldCenter = new THREE.Vector3();
+      worldBox.getCenter(worldCenter);
+
+      const processedGeoms = new Set();
+
+      modelRoot.traverse((obj) => {
+        if (!obj.isMesh || !obj.geometry) return;
+        if (processedGeoms.has(obj.geometry.uuid)) return;
+        processedGeoms.add(obj.geometry.uuid);
+
+        const localCenter = obj.worldToLocal(worldCenter.clone());
+        mirrorGeometryX(obj.geometry, localCenter.x);
+      });
+
+      state.appliedMirrorX = state.mirrorX;
+      modelRoot.updateMatrixWorld(true);
+      updateCameraDistanceLimits();
+      syncMirrorButtonUI();
+      updateSummary();
+    }
+
+    document.getElementById('mirrorXBtn').addEventListener('click', () => {
+      state.mirrorX = !state.mirrorX;
+      applyMirrorTransform();
+    });
 
     function autoExpandAncestors(folderPath) {
       if (!folderPath || !folderPath.includes('/')) return;
@@ -1139,6 +1188,7 @@ ${gapSnippet}`;
       return {
         mapping,
         linkBodyZones: Boolean(state.linkBodyZones),
+        mirrorX: Boolean(state.mirrorX),
         selections: {
           fasad: state.selections.fasad ? { id: state.selections.fasad.id, name: state.selections.fasad.name } : null,
           korpus: state.selections.korpus ? { id: state.selections.korpus.id, name: state.selections.korpus.name } : null,
@@ -1175,6 +1225,9 @@ ${gapSnippet}`;
 
       state.linkBodyZones = Boolean(preset.linkBodyZones);
       document.getElementById('linkBodyZonesCheckbox').checked = state.linkBodyZones;
+
+      state.mirrorX = Boolean(preset.mirrorX);
+      applyMirrorTransform();
 
       const fSel = findDecorByPresetRef(preset.selections?.fasad, false);
       const kSel = findDecorByPresetRef(preset.selections?.korpus, false);
@@ -1242,6 +1295,7 @@ ${gapSnippet}`;
       scene.environmentIntensity = state.envIntensity;
       renderer.toneMappingExposure = state.exposure;
       scene.background = null;
+      applyMirrorTransform();
       syncDecorSettingsUI();
       updateSummary();
     }
@@ -1313,7 +1367,7 @@ ${gapSnippet}`;
 
     const glbLoader = new GLTFLoader();
 
-    function extractBlenderLibraryFromGltf(gltf, sourceLabel) {
+    function extractBlenderLibraryFromGltf(gltf) {
       const map = new Map();
       gltf.scene.traverse((obj) => {
         if (!obj.isMesh) return;
@@ -1342,7 +1396,7 @@ ${gapSnippet}`;
         const res = await fetch(DECORS_LIBRARY_URL, { cache: 'no-store' });
         if (!res.ok) return;
         const buf = await res.arrayBuffer();
-        glbLoader.parse(buf, '', (gltf) => extractBlenderLibraryFromGltf(gltf, 'decors_library.glb'));
+        glbLoader.parse(buf, '', (gltf) => extractBlenderLibraryFromGltf(gltf));
       } catch {}
     }
 
@@ -1362,11 +1416,14 @@ ${gapSnippet}`;
       glbLoader.parse(buffer, '', (gltf) => {
         modelRoot.clear(); modelRoot.add(gltf.scene);
         state.activeModelId = modelId || displayName;
+        state.mirrorX = false;
+        state.appliedMirrorX = false;
         document.getElementById('modelTitle').textContent = displayName;
         document.getElementById('modelNameInput').value = displayName;
         centerAndFitModel(modelRoot);
         registerModelMaterials(modelRoot);
         if (preset) applyModelPreset(preset);
+        else applyMirrorTransform();
         renderModalCatalog();
         animateCameraTo('iso');
         setStatusMessage(
@@ -1570,7 +1627,6 @@ ${gapSnippet}`;
       const admin = isAdminMode();
       const modelsPane = document.getElementById('modelsPane');
       const q = (document.getElementById('modalSearchInput').value || '').trim().toLowerCase();
-      const sort = document.getElementById('modalSortSelect').value;
 
       if (state.activeFolder !== 'ALL' && state.activeFolder !== UNSORTED_FOLDER && !catalog.folders.includes(state.activeFolder)) {
         state.activeFolder = 'ALL';
@@ -1578,18 +1634,16 @@ ${gapSnippet}`;
 
       renderFoldersPane(admin);
 
-      let list = catalog.models.filter((m) => {
-        const folderName = (m.folder && catalog.folders.includes(m.folder)) ? m.folder : UNSORTED_FOLDER;
-        if (q) {
-          const hay = `${m.name || ''} ${folderName} ${m.id || ''} ${m.url || ''}`.toLowerCase();
-          return hay.includes(q);
-        }
-        return state.activeFolder === 'ALL' || folderName === state.activeFolder;
-      });
-      if (sort === 'name-asc') list.sort((a, b) => a.name.localeCompare(b.name, 'uk'));
-      if (sort === 'name-desc') list.sort((a, b) => b.name.localeCompare(a.name, 'uk'));
-      if (sort === 'folder-asc') list.sort((a, b) => (a.folder || '').localeCompare(b.folder || '', 'uk') || a.name.localeCompare(b.name, 'uk'));
-      if (sort === 'newest') list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const list = catalog.models
+        .filter((m) => {
+          const folderName = (m.folder && catalog.folders.includes(m.folder)) ? m.folder : UNSORTED_FOLDER;
+          if (q) {
+            const hay = `${m.name || ''} ${folderName} ${m.id || ''} ${m.url || ''}`.toLowerCase();
+            return hay.includes(q);
+          }
+          return state.activeFolder === 'ALL' || folderName === state.activeFolder;
+        })
+        .sort((a, b) => a.name.localeCompare(b.name, 'uk'));
 
       modelsPane.innerHTML = '';
       if (!list.length) {
@@ -1703,7 +1757,8 @@ ${gapSnippet}`;
       const h = state.selections.hardware ? getDecorDisplayName(state.selections.hardware) : 'Рідний матеріал';
       const sameBody = state.linkBodyZones && state.selections.fasad?.id === state.selections.korpus?.id;
       const bodyLine = sameBody ? `Фасади + Корпус: ${f}` : `Фасади: ${f}<br>Корпус: ${k}`;
-      document.getElementById('summaryBox').innerHTML = `<strong>Обрана конфігурація:</strong><br>${bodyLine}<br>Фурнітура: ${h}`;
+      const mirrorLine = state.mirrorX ? '<br>Дзеркало: по ширині' : '';
+      document.getElementById('summaryBox').innerHTML = `<strong>Обрана конфігурація:</strong><br>${bodyLine}<br>Фурнітура: ${h}${mirrorLine}`;
     }
 
     document.getElementById('linkBodyZonesCheckbox').addEventListener('change', (e) => {
@@ -1756,7 +1811,7 @@ ${gapSnippet}`;
 
     document.getElementById('libInput').addEventListener('change', async (e) => {
       const file = e.target.files?.[0]; if (!file) return;
-      glbLoader.parse(await file.arrayBuffer(), '', (gltf) => extractBlenderLibraryFromGltf(gltf, file.name));
+      glbLoader.parse(await file.arrayBuffer(), '', (gltf) => extractBlenderLibraryFromGltf(gltf));
       e.target.value = '';
     });
     document.getElementById('openCatalogBtn').addEventListener('click', () => toggleCatalogModal(true));
@@ -1822,7 +1877,6 @@ ${gapSnippet}`;
         renderModalCatalog();
       }
     });
-    document.getElementById('modalSortSelect').addEventListener('input', renderModalCatalog);
     document.querySelectorAll('.zone-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
         state.activeZone = tab.dataset.zone;
@@ -1903,6 +1957,7 @@ ${gapSnippet}`;
     }
 
     syncZoneTabsUI();
+    syncMirrorButtonUI();
     renderSwatches();
     updateSummary();
     tryLoadBlenderLibrary();
@@ -1922,11 +1977,17 @@ ${gapSnippet}`;
         }
         if (catRes.ok) {
           const data = await catRes.json();
-          if (Array.isArray(data.folders)) catalog.folders = sortFoldersTree([...data.folders]);
-          if (Array.isArray(data.models)) {
-            catalog.models = data.models
-              .filter((m) => m?.id && m?.name)
-              .map((m) => ({ type: 'glb', folder: catalog.folders[0] || UNSORTED_FOLDER, createdAt: Date.now(), ...m }));
+          if (Array.isArray(data.folders) && data.folders.length) {
+            catalog.folders = sortFoldersTree([...new Set([...catalog.folders, ...data.folders])]);
+          }
+          if (Array.isArray(data.models) && data.models.length) {
+            const byId = new Map(catalog.models.map((m) => [m.id, m]));
+            for (const raw of data.models) {
+              if (!raw?.id || !raw?.name) continue;
+              const prev = byId.get(raw.id);
+              byId.set(raw.id, { type: 'glb', folder: catalog.folders[0] || UNSORTED_FOLDER, createdAt: Date.now(), ...prev, ...raw });
+            }
+            catalog.models = Array.from(byId.values());
           }
           saveCatalogState();
           renderModalCatalog();
