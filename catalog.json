@@ -404,12 +404,12 @@
       }
     },
     {
+      "type": "glb",
+      "folder": "Комодики",
+      "createdAt": 1798194783628,
       "id": "m-1798194783628",
       "name": "К-16",
-      "folder": "Комодики",
-      "type": "glb",
       "url": "./models/К-16.glb",
-      "createdAt": 1798194783628,
       "preset": {
         "mapping": {
           "Корпус": "korpus",
@@ -462,12 +462,12 @@
       }
     },
     {
+      "type": "glb",
+      "folder": "Комодики",
+      "createdAt": 1798194821652,
       "id": "m-1798194821652",
       "name": "К-17",
-      "folder": "Комодики",
-      "type": "glb",
       "url": "./models/К-17.glb",
-      "createdAt": 1798194821652,
       "preset": {
         "mapping": {
           "Корпус": "korpus",
@@ -520,12 +520,12 @@
       }
     },
     {
+      "type": "glb",
+      "folder": "Комодики",
+      "createdAt": 1798200941552,
       "id": "m-1798200941552",
       "name": "К-18",
-      "folder": "Комодики",
-      "type": "glb",
       "url": "./models/К-18.glb",
-      "createdAt": 1798200941552,
       "preset": {
         "mapping": {
           "Корпус": "korpus",
@@ -578,12 +578,12 @@
       }
     },
     {
+      "type": "glb",
+      "folder": "Комодики",
+      "createdAt": 1798201040912,
       "id": "m-1798201040912",
       "name": "К-19",
-      "folder": "Комодики",
-      "type": "glb",
       "url": "./models/К-19.glb",
-      "createdAt": 1798201040912,
       "preset": {
         "mapping": {
           "Корпус": "korpus",
@@ -637,12 +637,12 @@
       }
     },
     {
+      "type": "glb",
+      "folder": "Комодики",
+      "createdAt": 1798201088400,
       "id": "m-1798201088400",
       "name": "К-20",
-      "folder": "Комодики",
-      "type": "glb",
       "url": "./models/К-20.glb",
-      "createdAt": 1798201088400,
       "preset": {
         "mapping": {
           "Корпус": "korpus",
@@ -695,12 +695,12 @@
       }
     },
     {
+      "type": "glb",
+      "folder": "Комодики",
+      "createdAt": 1798201124200,
       "id": "m-1798201124200",
       "name": "К-21",
-      "folder": "Комодики",
-      "type": "glb",
       "url": "./models/К-21.glb",
-      "createdAt": 1798201124200,
       "preset": {
         "mapping": {
           "Корпус": "korpus",
@@ -753,12 +753,12 @@
       }
     },
     {
+      "type": "glb",
+      "folder": "Комодики",
+      "createdAt": 1798201171536,
       "id": "m-1798201171536",
       "name": "К-22",
-      "folder": "Комодики",
-      "type": "glb",
       "url": "./models/К-22.glb",
-      "createdAt": 1798201171536,
       "preset": {
         "mapping": {
           "Фурнітура": "fasad",
@@ -811,12 +811,12 @@
       }
     },
     {
+      "type": "glb",
+      "folder": "Комодики",
+      "createdAt": 1798201198536,
       "id": "m-1798201198536",
       "name": "К-23",
-      "folder": "Комодики",
-      "type": "glb",
       "url": "./models/К-23.glb",
-      "createdAt": 1798201198536,
       "preset": {
         "mapping": {
           "фасади": "fasad",
@@ -869,12 +869,12 @@
       }
     },
     {
+      "type": "glb",
+      "folder": "Комодики",
+      "createdAt": 1798201222744,
       "id": "m-1798201222744",
       "name": "К-24",
-      "folder": "Комодики",
-      "type": "glb",
       "url": "./models/К-24.glb",
-      "createdAt": 1798201222744,
       "preset": {
         "mapping": {
           "Корпус": "korpus",
@@ -928,12 +928,12 @@
       }
     },
     {
+      "type": "glb",
+      "folder": "Комодики",
+      "createdAt": 1798201254472,
       "id": "m-1798201254472",
       "name": "К-25",
-      "folder": "Комодики",
-      "type": "glb",
       "url": "./models/К-25.glb",
-      "createdAt": 1798201254472,
       "preset": {
         "mapping": {
           "Корпус": "korpus",
@@ -986,12 +986,12 @@
       }
     },
     {
+      "type": "glb",
+      "folder": "Комодики",
+      "createdAt": 1798201283096,
       "id": "m-1798201283096",
       "name": "К-26",
-      "folder": "Комодики",
-      "type": "glb",
       "url": "./models/К-26.glb",
-      "createdAt": 1798201283096,
       "preset": {
         "mapping": {
           "Корпус": "korpus",
@@ -1044,12 +1044,12 @@
       }
     },
     {
+      "type": "glb",
+      "folder": "Комодики",
+      "createdAt": 1798201310640,
       "id": "m-1798201310640",
       "name": "К-27",
-      "folder": "Комодики",
-      "type": "glb",
       "url": "./models/К-27.glb",
-      "createdAt": 1798201310640,
       "preset": {
         "mapping": {
           "Корпус": "korpus",
@@ -1102,12 +1102,12 @@
       }
     },
     {
+      "type": "glb",
+      "folder": "Комодики",
+      "createdAt": 1798201539056,
       "id": "m-1798201539056",
       "name": "К-28",
-      "folder": "Комодики",
-      "type": "glb",
       "url": "./models/К-28.glb",
-      "createdAt": 1798201539056,
       "preset": {
         "mapping": {
           "Корпус": "korpus",
@@ -1160,12 +1160,12 @@
       }
     },
     {
+      "type": "glb",
+      "folder": "Комодики",
+      "createdAt": 1798201579688,
       "id": "m-1798201579688",
       "name": "К-29",
-      "folder": "Комодики",
-      "type": "glb",
       "url": "./models/К-29.glb",
-      "createdAt": 1798201579688,
       "preset": {
         "mapping": {
           "Корпус": "korpus",
@@ -1218,12 +1218,12 @@
       }
     },
     {
+      "type": "glb",
+      "folder": "Комодики",
+      "createdAt": 1798201605952,
       "id": "m-1798201605952",
       "name": "К-30",
-      "folder": "Комодики",
-      "type": "glb",
       "url": "./models/К-30.glb",
-      "createdAt": 1798201605952,
       "preset": {
         "mapping": {
           "Корпус": "korpus",
@@ -1276,12 +1276,12 @@
       }
     },
     {
+      "type": "glb",
+      "folder": "Комодики",
+      "createdAt": 1798201631800,
       "id": "m-1798201631800",
       "name": "К-31",
-      "folder": "Комодики",
-      "type": "glb",
       "url": "./models/К-31.glb",
-      "createdAt": 1798201631800,
       "preset": {
         "mapping": {
           "Корпус": "korpus",
@@ -1300,6 +1300,1114 @@
           },
           "korpus": {
             "id": "bld_c5def834",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 0.7,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798468616249",
+      "name": "К-33",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-33.glb",
+      "createdAt": 1798468616249,
+      "preset": {
+        "mapping": {
+          "Фасади": "fasad",
+          "Фурнітура": "hardware",
+          "Корпус": "korpus",
+          "Material": "ignore",
+          "Material.001": "ignore"
+        },
+        "linkBodyZones": false,
+        "mirrorX": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_bf191aaf",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_b20f37ad",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 0.7,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798468651320",
+      "name": "К-34",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-34.glb",
+      "createdAt": 1798468651320,
+      "preset": {
+        "mapping": {
+          "Корпус": "korpus",
+          "Material.001": "ignore",
+          "Material.002": "ignore",
+          "Material.003": "ignore",
+          "Фасади": "fasad",
+          "Фурнітура": "hardware"
+        },
+        "linkBodyZones": false,
+        "mirrorX": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_bf191aaf",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_b20f37ad",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 0.7,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798468677121",
+      "name": "К-35",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-35.glb",
+      "createdAt": 1798468677121,
+      "preset": {
+        "mapping": {
+          "Корпус": "korpus",
+          "Фасади": "fasad",
+          "Material.002": "ignore",
+          "Material.003": "ignore",
+          "Material": "ignore"
+        },
+        "linkBodyZones": false,
+        "mirrorX": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_bf191aaf",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_b20f37ad",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 0.7,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798468700296",
+      "name": "К-36",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-36.glb",
+      "createdAt": 1798468700296,
+      "preset": {
+        "mapping": {
+          "Корпус": "korpus",
+          "Фасади": "fasad",
+          "Material.002": "ignore",
+          "Material.003": "ignore",
+          "Material.001": "ignore"
+        },
+        "linkBodyZones": false,
+        "mirrorX": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_bf191aaf",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_b20f37ad",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 0.7,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798468727481",
+      "name": "К-37",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-37.glb",
+      "createdAt": 1798468727481,
+      "preset": {
+        "mapping": {
+          "Корпус": "korpus",
+          "Фасади": "fasad",
+          "Фурнітура": "hardware",
+          "Material.002": "ignore",
+          "Material.004": "ignore",
+          "Material": "ignore"
+        },
+        "linkBodyZones": false,
+        "mirrorX": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_bf191aaf",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_b20f37ad",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 0.7,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798468756777",
+      "name": "К-38",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-38.glb",
+      "createdAt": 1798468756777,
+      "preset": {
+        "mapping": {
+          "Корпус": "korpus",
+          "Material.003": "ignore",
+          "Material.004": "ignore",
+          "Material.005": "ignore",
+          "Фасади": "fasad"
+        },
+        "linkBodyZones": false,
+        "mirrorX": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_bf191aaf",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_b20f37ad",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 0.7,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798468778601",
+      "name": "К-39",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-39.glb",
+      "createdAt": 1798468778601,
+      "preset": {
+        "mapping": {
+          "Фасади": "fasad",
+          "Фурнітура": "hardware",
+          "Корпус": "korpus",
+          "Material": "ignore"
+        },
+        "linkBodyZones": false,
+        "mirrorX": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_bf191aaf",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_b20f37ad",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 0.7,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798468819697",
+      "name": "К-40",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-40.glb",
+      "createdAt": 1798468819697,
+      "preset": {
+        "mapping": {
+          "Фасади": "fasad",
+          "Material.002": "ignore",
+          "Корпус": "korpus",
+          "Material.001": "ignore",
+          "Material": "ignore",
+          "Material.003": "ignore"
+        },
+        "linkBodyZones": false,
+        "mirrorX": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_bf191aaf",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_b20f37ad",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 0.7,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798468846633",
+      "name": "К-41",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-41.glb",
+      "createdAt": 1798468846633,
+      "preset": {
+        "mapping": {
+          "Корпус": "korpus",
+          "Фасади": "fasad",
+          "Material.002": "ignore",
+          "Material.003": "ignore",
+          "Material.001": "ignore"
+        },
+        "linkBodyZones": false,
+        "mirrorX": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_bf191aaf",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_b20f37ad",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 0.7,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798468878169",
+      "name": "К-42",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-42.glb",
+      "createdAt": 1798468878169,
+      "preset": {
+        "mapping": {
+          "Фасади": "fasad",
+          "Material.001": "ignore",
+          "Корпус": "korpus",
+          "Material.002": "ignore",
+          "Фурнітура": "hardware"
+        },
+        "linkBodyZones": false,
+        "mirrorX": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_bf191aaf",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_b20f37ad",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 0.7,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798468902017",
+      "name": "К-43",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-43.glb",
+      "createdAt": 1798468902017,
+      "preset": {
+        "mapping": {
+          "Фасади": "fasad",
+          "Фурнитура": "hardware",
+          "Корпус": "korpus",
+          "Material.001": "ignore",
+          "Material.002": "ignore",
+          "Material": "ignore"
+        },
+        "linkBodyZones": false,
+        "mirrorX": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_bf191aaf",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_b20f37ad",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 0.7,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798468933401",
+      "name": "К-44",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-44.glb",
+      "createdAt": 1798468933401,
+      "preset": {
+        "mapping": {
+          "Корпус": "korpus",
+          "Material": "ignore",
+          "Material.001": "ignore",
+          "Фасади": "fasad",
+          "Material.003": "ignore",
+          "Material.004": "ignore"
+        },
+        "linkBodyZones": false,
+        "mirrorX": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_bf191aaf",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_b20f37ad",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 0.7,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798468964337",
+      "name": "К-45",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-45.glb",
+      "createdAt": 1798468964337,
+      "preset": {
+        "mapping": {
+          "Material": "ignore",
+          "Корпус": "korpus",
+          "Material.003": "ignore",
+          "Material.004": "ignore",
+          "Фасади": "fasad",
+          "Material.002": "ignore"
+        },
+        "linkBodyZones": false,
+        "mirrorX": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_bf191aaf",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_b20f37ad",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 0.7,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798469025753",
+      "name": "К-46",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-46.glb",
+      "createdAt": 1798469025753,
+      "preset": {
+        "mapping": {
+          "Корпус": "korpus",
+          "Фурнітура": "hardware",
+          "Material": "ignore",
+          "Material.001": "ignore",
+          "Фасади": "fasad",
+          "Черный": "hardware"
+        },
+        "linkBodyZones": false,
+        "mirrorX": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_bf191aaf",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_b20f37ad",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 0.7,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798469051329",
+      "name": "К-47",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-47.glb",
+      "createdAt": 1798469051329,
+      "preset": {
+        "mapping": {
+          "Корпус": "korpus",
+          "Material": "ignore",
+          "Фурнітура": "hardware",
+          "Material.001": "ignore",
+          "Material.002": "ignore",
+          "Фасади": "fasad"
+        },
+        "linkBodyZones": false,
+        "mirrorX": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_bf191aaf",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_b20f37ad",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 0.7,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798469078953",
+      "name": "К-48",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-48.glb",
+      "createdAt": 1798469078953,
+      "preset": {
+        "mapping": {
+          "Корпус": "korpus",
+          "Фасади": "fasad",
+          "Material": "ignore",
+          "Material.001": "ignore",
+          "Фурнітура": "hardware"
+        },
+        "linkBodyZones": false,
+        "mirrorX": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_bf191aaf",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_b20f37ad",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 0.7,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798469234945",
+      "name": "К-50",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-50.glb",
+      "createdAt": 1798469234945,
+      "preset": {
+        "mapping": {
+          "Корпус": "korpus",
+          "Фасади": "fasad",
+          "ХДФ": "ignore",
+          "Черный": "ignore"
+        },
+        "linkBodyZones": false,
+        "mirrorX": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_bf191aaf",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_b20f37ad",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 0.7,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798469260225",
+      "name": "К-51",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-51.glb",
+      "createdAt": 1798469260225,
+      "preset": {
+        "mapping": {
+          "Корпус": "korpus",
+          "Фасади": "fasad",
+          "Фкрнітура": "hardware",
+          "Material": "ignore",
+          "ХДФ": "ignore"
+        },
+        "linkBodyZones": false,
+        "mirrorX": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_bf191aaf",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_b20f37ad",
+            "name": "Craft_Gold_Oak"
+          },
+          "hardware": {
+            "id": "hw-black",
+            "name": "Чорний"
+          }
+        },
+        "lighting": {
+          "envIntensity": 0.7,
+          "exposure": 1
+        },
+        "decorOverrides": {
+          "Craft_White_Oak": {
+            "tint": 0.7,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт білий"
+          },
+          "Craft_Gold_Oak": {
+            "tint": 0.6,
+            "useRoughness": true,
+            "roughness": 0.99,
+            "label": "Крафт золотий",
+            "envScale": 1
+          },
+          "Чорний": {
+            "tint": 0.4,
+            "useRoughness": true,
+            "roughness": 0.37,
+            "label": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "m-1798469517817",
+      "name": "К-49",
+      "folder": "Комодики",
+      "type": "glb",
+      "url": "./models/К-49.glb",
+      "createdAt": 1798469517817,
+      "preset": {
+        "mapping": {
+          "Фасади": "fasad",
+          "Корпус": "korpus",
+          "Фурнітура": "hardware",
+          "Material.001": "ignore",
+          "ХДФ": "ignore"
+        },
+        "linkBodyZones": false,
+        "mirrorX": false,
+        "selections": {
+          "fasad": {
+            "id": "bld_bf191aaf",
+            "name": "Craft_White_Oak"
+          },
+          "korpus": {
+            "id": "bld_b20f37ad",
             "name": "Craft_Gold_Oak"
           },
           "hardware": {
